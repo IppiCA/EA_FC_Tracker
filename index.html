@@ -725,8 +725,9 @@ table.hs td.seasons{white-space:normal;min-width:74px}
 
 /* v159: Dashboard box controls - same 12-14px scale as .divbtn */
 .hctl{display:flex;align-items:center;gap:14px;flex:0 0 auto}
-.vctl,.rctl{display:flex;align-items:center;gap:4px;flex:0 0 auto;position:relative}
-.rctl .lbl{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin-right:2px}
+.vctl,.rctl,.gctl{display:flex;align-items:center;gap:4px;flex:0 0 auto;position:relative}
+.gctl.off{opacity:.35;pointer-events:none}
+.gctl .lbl,.rctl .lbl{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin-right:2px}
 .knob{display:inline-flex;align-items:center;gap:5px;font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:600;color:var(--ink-faint);letter-spacing:.04em;background:none;border:0;padding:0;cursor:pointer}
 .knob .on-l{color:var(--ink)}
 .knob .tr{width:24px;height:12px;border-radius:4px;border:1px solid var(--line);position:relative;background:transparent}
@@ -734,12 +735,13 @@ table.hs td.seasons{white-space:normal;min-width:74px}
 .knob.right .tr i{left:13px}
 .card.accent-green .knob .tr i{background:linear-gradient(90deg,var(--turf-dim),var(--turf),#A7FFD9);box-shadow:0 2px 8px rgba(60,255,154,.3)}
 .card.accent-red .knob .tr i{background:linear-gradient(90deg,var(--red),#ff9aa8);box-shadow:0 2px 8px rgba(255,92,114,.3)}
-.rbtn{height:14px;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--ink-faint);font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:600;padding:0 5px;display:inline-flex;align-items:center;gap:3px;cursor:pointer}
-.rbtn:hover{color:var(--ink-dim);border-color:var(--ink-faint)}
-.rbtn.open,.rbtn.set{border-color:transparent;font-weight:700}
-.card.accent-green .rbtn.open,.card.accent-green .rbtn.set{background:linear-gradient(90deg,var(--turf-dim),var(--turf) 50%,#A7FFD9);color:#061209;box-shadow:0 4px 14px rgba(60,255,154,.22)}
-.card.accent-red .rbtn.open,.card.accent-red .rbtn.set{background:linear-gradient(90deg,var(--red),#ff9aa8);color:#1c070c;box-shadow:0 4px 14px rgba(255,92,114,.25)}
-.rbtn .car{font-size:7px;opacity:.8}
+.rbtn,.gbtn{height:14px;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--ink-faint);font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:600;padding:0 5px;display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+.rbtn:hover,.gbtn:hover{color:var(--ink-dim);border-color:var(--ink-faint)}
+.rbtn.open,.rbtn.set,.gbtn.open,.gbtn.set{border-color:transparent;font-weight:700}
+.card.accent-green .rbtn.open,.card.accent-green .rbtn.set,.card.accent-green .gbtn.open,.card.accent-green .gbtn.set{background:linear-gradient(90deg,var(--turf-dim),var(--turf) 50%,#A7FFD9);color:#061209;box-shadow:0 4px 14px rgba(60,255,154,.22)}
+.card.accent-red .rbtn.open,.card.accent-red .rbtn.set,.card.accent-red .gbtn.open,.card.accent-red .gbtn.set{background:linear-gradient(90deg,var(--red),#ff9aa8);color:#1c070c;box-shadow:0 4px 14px rgba(255,92,114,.25)}
+.gmenu div:not(.cur){opacity:.45}
+.gbtn .car,.rbtn .car{font-size:7px;opacity:.8}
 .card.menu-open{z-index:60}
 /* v162: season picker left of the W/D/L chips - 20 mini squares per page, newest first */
 .sctl{position:relative;display:flex;align-items:center;flex:0 0 auto}
@@ -2271,7 +2273,7 @@ async function dbDelete(collection, id){
    cover `settings` yet, everything keeps working in-memory — it just won't
    stick across logins (and a toast points to the missing rule). */
 const SHEET_SORT_KEYS = ['apps','goals','assists','points','motm','avg'];
-let userSettings = { bestDivs:[1,2,3,4,5], worstDivs:[1,2,3,4,5], winStreakDivs:[1,2,3,4,5], titleStreakDivs:[1,2,3,4,5], dashVerAll:{}, dashRows:{}, sheetSortKey:'points', sheetSortDir:-1, hofTeams:null, hofSortKey:'pts', hofSortDir:-1,
+let userSettings = { bestDivs:[1,2,3,4,5], worstDivs:[1,2,3,4,5], winStreakDivs:[1,2,3,4,5], titleStreakDivs:[1,2,3,4,5], dashVerAll:{}, dashVerOff:{}, dashRows:{}, sheetSortKey:'points', sheetSortDir:-1, hofTeams:null, hofSortKey:'pts', hofSortDir:-1,
   hsTeams:null, hsSKey:'pts', hsSDir:-1, hsGKey:'pts', hsGDir:-1, hsTopS:true, hsTopG:true,
   cmTitle:'all', cmMetric:'games', cmCols:'top10' };
 let settingsSaveTimer = null;
@@ -2296,6 +2298,13 @@ function sanitizeDashRows(v){
   const out = {}; if(v && typeof v==='object') ['best','worst','winStreak','titleStreak'].forEach(k=>{ const n = Number(v[k]); if(n>=3 && n<=10 && n%1===0) out[k] = n; });
   return out;
 }
+/* v163: per-box list of game versions switched OFF in the Games dropdown (only used while the switch is on "All").
+   Keys: archive title key ('fifa20' ... 'eafc26') or 'live:<normalised live version>'. */
+function sanitizeDashVerOff(v){
+  const out = {}; if(v && typeof v==='object') ['best','worst','winStreak','titleStreak'].forEach(k=>{ if(Array.isArray(v[k])){ const a = [...new Set(v[k].filter(x=>typeof x==='string'))]; if(a.length) out[k] = a; } });
+  return out;
+}
+function dashVerOffSet(kind){ return new Set((userSettings.dashVerOff||{})[kind]||[]); }
 function dashRowsFor(kind){ const n = Number((userSettings.dashRows||{})[kind]); return n>=3 && n<=10 ? n : 3; }
 function dashVerAll(kind){ return !!(userSettings.dashVerAll||{})[kind]; }
 /* A season passes the version switch when "All" is on, or when it is in the newest game version. */
@@ -2337,6 +2346,7 @@ async function loadUserSettings(){
       winStreakDivs: sanitizeDivs(d ? d.winStreakDivs : null),
       titleStreakDivs: sanitizeDivs(d ? d.titleStreakDivs : null),
       dashVerAll: sanitizeDashFlags(d ? d.dashVerAll : null),
+      dashVerOff: sanitizeDashVerOff(d ? d.dashVerOff : null),
       dashRows: sanitizeDashRows(d ? d.dashRows : null),
       sheetSortKey: d && SHEET_SORT_KEYS.includes(d.sheetSortKey) ? d.sheetSortKey : 'points',
       sheetSortDir: d && d.sheetSortDir===1 ? 1 : -1,
@@ -2377,6 +2387,7 @@ function saveUserSettings(){
         winStreakDivs: userSettings.winStreakDivs,
         titleStreakDivs: userSettings.titleStreakDivs,
         dashVerAll: userSettings.dashVerAll || {},
+        dashVerOff: userSettings.dashVerOff || {},
         dashRows: userSettings.dashRows || {},
         sheetSortKey: userSettings.sheetSortKey,
         sheetSortDir: userSettings.sheetSortDir,
@@ -3381,6 +3392,15 @@ function dashAllSeasons(kind){
   const live = seasons.filter(s=>dashVerOk(kind, s));
   return dashVerAll(kind) ? dashLegacySeasons().concat(live) : live;
 }
+/* Every game version the Games dropdown lists, newest first: live versions, then the archive. */
+function dashVerList(){
+  const fmt = l=>{ const m = /^(?:EA\s*)?FC\s*(\d+)$/i.exec(String(l).trim()); return m ? 'EA FC '+m[1] : String(l); };
+  const live = moVersions().map(v=>({key:'live:'+v.key, label:fmt(v.label)}));
+  const arc = ARCHIVE.slice().reverse().map(k=>{ const m = /^(fifa|eafc)(\d+)$/.exec(k); return {key:k, label: m ? (m[1]==='fifa'?'FIFA ':'EA FC ')+m[2] : k}; });
+  return live.concat(arc);
+}
+const dsVerKey = s => s.legacy ? s.titleKey : 'live:'+moNormVer(s.gameVersion);
+function dsVerOn(kind, s){ return !dashVerAll(kind) || !dashVerOffSet(kind).has(dsVerKey(s)); }
 const dsOrd = s => s.legacy ? s.ord : 1e6 + (Number(s.number)||0);
 const dsTeamName = s => s.legacy ? s.team : seasonTeamName(s);
 const dsFlags = s => s.legacy ? s.flags : seasonResultFlags(s);
@@ -3419,7 +3439,7 @@ function dashTopRated(seasonId){
   return best;
 }
 function dashBWEntries(team, kind){
-  return dashAllSeasons(kind).filter(s=> !team || dsTeamName(s)===team)
+  return dashAllSeasons(kind).filter(s=> dsVerOn(kind, s) && (!team || dsTeamName(s)===team))
     .map(s=>({season:s, ...dsRecord(s)}))
     .filter(e=>e.games>0);
 }
@@ -3427,7 +3447,17 @@ function dashBWEntries(team, kind){
 function dashCtlHtml(kind){
   const all = dashVerAll(kind), n = dashRowsFor(kind);
   return `<div class="vctl" id="vctl-${kind}"><button type="button" class="knob${all?' right':''}" aria-pressed="${all}" title="${all?'Showing all game versions':'Showing the latest game version only'}"><span class="kl${all?'':' on-l'}">${esc(dashVerLabel())}</span><span class="tr"><i></i></span><span class="kl${all?' on-l':''}">All</span></button></div>
+  <div class="gctl${all?'':' off'}" id="gctl-${kind}"><span class="lbl">Games:</span><button type="button" class="gbtn" aria-haspopup="listbox" aria-expanded="false" title="Pick which game versions to include">${dashVerCountLabel(kind)} <span class="car">▾</span></button></div>
   <div class="rctl" id="rctl-${kind}"><span class="lbl">Rows:</span><button type="button" class="rbtn${n!==3?' set':''}" aria-haspopup="listbox" aria-expanded="false" title="Rows per stat">${n} <span class="car">▾</span></button></div>`;
+}
+function dashVerCountLabel(kind){
+  const list = dashVerList(), off = dashVerOffSet(kind);
+  const on = list.filter(v=>!off.has(v.key)).length;
+  return on===list.length ? 'All' : on+'/'+list.length;
+}
+function dashVerMenuHtml(kind){
+  const off = dashVerOffSet(kind);
+  return `<div class="rmenu list gmenu" role="listbox" aria-multiselectable="true">${dashVerList().map(v=>`<div role="option" data-ver="${esc(v.key)}" class="${off.has(v.key)?'':'cur'}">${esc(v.label)}</div>`).join('')}</div>`;
 }
 function dashRowsMenuHtml(kind){
   const n = dashRowsFor(kind);
@@ -3441,6 +3471,12 @@ function paintDashCtl(){
       k.classList.toggle('right', all); k.setAttribute('aria-pressed', String(all));
       k.title = all ? 'Showing all game versions' : 'Showing the latest game version only';
       const ls = k.querySelectorAll('.kl'); if(ls[0]){ ls[0].textContent = dashVerLabel(); ls[0].classList.toggle('on-l', !all); ls[1].classList.toggle('on-l', all); }
+    }
+    const gc = document.getElementById('gctl-'+kind);
+    if(gc){
+      gc.classList.toggle('off', !all);
+      const gb = gc.querySelector('.gbtn'); const lab = dashVerCountLabel(kind);
+      gb.firstChild.textContent = lab+' '; gb.classList.toggle('set', lab!=='All');
     }
     const b = document.querySelector('#rctl-'+kind+' .rbtn');
     if(b){ b.classList.toggle('set', n!==3); b.firstChild.textContent = n+' '; }
@@ -3487,7 +3523,7 @@ function dashSeasonSecHtml(s){
 }
 function closeRowsMenus(){
   document.querySelectorAll('.rmenu').forEach(m=>{ const c = m.closest('.card'); m.remove(); if(c) c.classList.remove('menu-open'); });
-  document.querySelectorAll('.rbtn.open,.sbtn.open').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); });
+  document.querySelectorAll('.rbtn.open,.sbtn.open,.gbtn.open').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); });
 }
 document.addEventListener('click', e=>{
   const sb = e.target.closest('.sbtn');
@@ -3523,6 +3559,32 @@ document.addEventListener('click', e=>{
     if(userSettings.dashVerAll[kind]) delete userSettings.dashVerAll[kind]; else userSettings.dashVerAll[kind] = true;
     closeRowsMenus(); renderDashBW(); saveUserSettings(); return;
   }
+  const gb = e.target.closest('.gbtn');
+  if(gb){
+    const wrap = gb.closest('.gctl'); const kind = wrap ? wrap.id.replace('gctl-','') : ''; if(!DIV_KEYS[kind]) return;
+    const was = gb.classList.contains('open'); closeRowsMenus();
+    if(!was){
+      gb.classList.add('open'); gb.setAttribute('aria-expanded','true');
+      wrap.insertAdjacentHTML('beforeend', dashVerMenuHtml(kind));
+      const c = wrap.closest('.card'); if(c) c.classList.add('menu-open');
+    }
+    return;
+  }
+  const go = e.target.closest('.gmenu [data-ver]');
+  if(go){
+    const wrap = go.closest('.gctl'); const kind = wrap ? wrap.id.replace('gctl-','') : '';
+    if(DIV_KEYS[kind]){
+      const off = dashVerOffSet(kind), key = go.dataset.ver;
+      if(off.has(key)) off.delete(key);
+      else if(dashVerList().filter(v=>!off.has(v.key)).length > 1) off.add(key);   /* keep at least one version on */
+      userSettings.dashVerOff = userSettings.dashVerOff || {};
+      if(off.size) userSettings.dashVerOff[kind] = [...off]; else delete userSettings.dashVerOff[kind];
+      const menu = go.closest('.rmenu'); menu.outerHTML = dashVerMenuHtml(kind);
+      renderDashBW(); saveUserSettings();
+    }
+    return;
+  }
+  if(e.target.closest('.gmenu')) return;
   const rb = e.target.closest('.rbtn');
   if(rb){
     const wrap = rb.closest('.rctl'); const kind = wrap ? wrap.id.replace('rctl-','') : ''; if(!DIV_KEYS[kind]) return;
@@ -3608,7 +3670,7 @@ function dashBWCard(kind, team){
    BREAKS a streak - it is never skipped over. */
 function streakSeasonsSorted(kind, team){
   return dashAllSeasons(kind).slice().sort((a,b)=> dsOrd(a)-dsOrd(b)).map(s=>({
-    s, ok: dsDivOk(kind, s) && (!team || dsTeamName(s)===team)
+    s, ok: dsVerOn(kind, s) && dsDivOk(kind, s) && (!team || dsTeamName(s)===team)
   }));
 }
 function streakLogos(list){
@@ -4964,7 +5026,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v162';
+const SCAN_BUILD = 'v163';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
