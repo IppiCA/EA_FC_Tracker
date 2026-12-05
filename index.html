@@ -722,6 +722,31 @@ table.hs td.seasons{white-space:normal;min-width:74px}
 .divbtn.on{border-color:transparent;font-weight:700}
 .card.accent-green .divbtn.on{background:linear-gradient(90deg,var(--turf-dim),var(--turf) 50%,#A7FFD9);color:#061209;box-shadow:0 4px 14px rgba(60,255,154,.22)}
 .card.accent-red .divbtn.on{background:linear-gradient(90deg,var(--red),#ff9aa8);color:#1c070c;box-shadow:0 4px 14px rgba(255,92,114,.25)}
+
+/* v159: Dashboard box controls - same 12-14px scale as .divbtn */
+.hctl{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.vctl,.rctl{display:flex;align-items:center;gap:4px;flex:0 0 auto;position:relative}
+.rctl .lbl{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin-right:2px}
+.knob{display:inline-flex;align-items:center;gap:5px;font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:600;color:var(--ink-faint);letter-spacing:.04em;background:none;border:0;padding:0;cursor:pointer}
+.knob .on-l{color:var(--ink)}
+.knob .tr{width:24px;height:12px;border-radius:4px;border:1px solid var(--line);position:relative;background:transparent}
+.knob .tr i{position:absolute;top:1px;left:1px;width:8px;height:8px;border-radius:2px;transition:left .15s ease}
+.knob.right .tr i{left:13px}
+.card.accent-green .knob .tr i{background:linear-gradient(90deg,var(--turf-dim),var(--turf),#A7FFD9);box-shadow:0 2px 8px rgba(60,255,154,.3)}
+.card.accent-red .knob .tr i{background:linear-gradient(90deg,var(--red),#ff9aa8);box-shadow:0 2px 8px rgba(255,92,114,.3)}
+.rbtn{height:14px;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--ink-faint);font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:600;padding:0 5px;display:inline-flex;align-items:center;gap:3px;cursor:pointer}
+.rbtn:hover{color:var(--ink-dim);border-color:var(--ink-faint)}
+.rbtn.open,.rbtn.set{border-color:transparent;font-weight:700}
+.card.accent-green .rbtn.open,.card.accent-green .rbtn.set{background:linear-gradient(90deg,var(--turf-dim),var(--turf) 50%,#A7FFD9);color:#061209;box-shadow:0 4px 14px rgba(60,255,154,.22)}
+.card.accent-red .rbtn.open,.card.accent-red .rbtn.set{background:linear-gradient(90deg,var(--red),#ff9aa8);color:#1c070c;box-shadow:0 4px 14px rgba(255,92,114,.25)}
+.rbtn .car{font-size:7px;opacity:.8}
+.card.menu-open{z-index:60}
+.rmenu{position:absolute;top:calc(100% + 6px);right:0;z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 18px 44px rgba(0,0,0,.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-width:84px}
+.rmenu.list div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 9px;border-radius:7px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;color:var(--ink-dim);cursor:pointer;white-space:nowrap}
+.rmenu.list div small{font-size:9px;color:var(--ink-faint);font-weight:500;letter-spacing:.04em}
+.rmenu.list div:hover,.rmenu.list div.cur{background:var(--panel-2);color:var(--ink)}
+.rmenu.list div.cur::after{content:'✓';color:var(--turf);font-size:11px}
+@media (max-width:620px){.bw-head{flex-wrap:wrap}.hctl{flex-wrap:wrap;gap:8px}}
 /* ---- team filter chip (looks like a button, opens a menu) ---- */
 .dbfilter{display:flex;align-items:center;gap:14px;padding:13px 18px;margin-top:14px}
 /* backdrop-filter gives every card its own paint layer, so a high z-index INSIDE the
@@ -2228,7 +2253,7 @@ async function dbDelete(collection, id){
    cover `settings` yet, everything keeps working in-memory — it just won't
    stick across logins (and a toast points to the missing rule). */
 const SHEET_SORT_KEYS = ['apps','goals','assists','points','motm','avg'];
-let userSettings = { bestDivs:[1,2,3,4,5], worstDivs:[1,2,3,4,5], winStreakDivs:[1,2,3,4,5], titleStreakDivs:[1,2,3,4,5], sheetSortKey:'points', sheetSortDir:-1, hofTeams:null, hofSortKey:'pts', hofSortDir:-1,
+let userSettings = { bestDivs:[1,2,3,4,5], worstDivs:[1,2,3,4,5], winStreakDivs:[1,2,3,4,5], titleStreakDivs:[1,2,3,4,5], dashVerAll:{}, dashRows:{}, sheetSortKey:'points', sheetSortDir:-1, hofTeams:null, hofSortKey:'pts', hofSortDir:-1,
   hsTeams:null, hsSKey:'pts', hsSDir:-1, hsGKey:'pts', hsGDir:-1, hsTopS:true, hsTopG:true,
   cmTitle:'all', cmMetric:'games', cmCols:'top10' };
 let settingsSaveTimer = null;
@@ -2241,6 +2266,31 @@ function sanitizeDivs(v){
   if(!Array.isArray(v)) return [1,2,3,4,5];
   const out = [...new Set(v.map(Number).filter(d=>d>=1 && d<=5))];
   return out.length ? out.sort((a,b)=>a-b) : [1,2,3,4,5];
+}
+/* v159: per-box Dashboard controls (saved per account like the DIV buttons):
+   dashVerAll[kind] = true -> include every game version (default: latest version only)
+   dashRows[kind]   = 3..10 rows per stat (default 3) */
+function sanitizeDashFlags(v){
+  const out = {}; if(v && typeof v==='object') ['best','worst','winStreak','titleStreak'].forEach(k=>{ if(v[k]===true) out[k] = true; });
+  return out;
+}
+function sanitizeDashRows(v){
+  const out = {}; if(v && typeof v==='object') ['best','worst','winStreak','titleStreak'].forEach(k=>{ const n = Number(v[k]); if(n>=3 && n<=10 && n%1===0) out[k] = n; });
+  return out;
+}
+function dashRowsFor(kind){ const n = Number((userSettings.dashRows||{})[kind]); return n>=3 && n<=10 ? n : 3; }
+function dashVerAll(kind){ return !!(userSettings.dashVerAll||{})[kind]; }
+/* A season passes the version switch when "All" is on, or when it is in the newest game version. */
+function dashVerOk(kind, s){
+  if(dashVerAll(kind)) return true;
+  const latest = moLatestVersionKey();
+  return !latest || moNormVer(s.gameVersion)===latest;
+}
+/* "FC27" -> "EA FC 27"; anything else is shown as typed. */
+function dashVerLabel(){
+  const vs = moVersions(); if(!vs.length) return 'Latest';
+  const m = /^(?:EA\s*)?FC\s*(\d+)$/i.exec(vs[0].label.trim());
+  return m ? 'EA FC '+m[1] : vs[0].label;
 }
 /* Push the loaded settings into the live view state. */
 function applySettings(){
@@ -2268,6 +2318,8 @@ async function loadUserSettings(){
       worstDivs: sanitizeDivs(d ? d.worstDivs : null),
       winStreakDivs: sanitizeDivs(d ? d.winStreakDivs : null),
       titleStreakDivs: sanitizeDivs(d ? d.titleStreakDivs : null),
+      dashVerAll: sanitizeDashFlags(d ? d.dashVerAll : null),
+      dashRows: sanitizeDashRows(d ? d.dashRows : null),
       sheetSortKey: d && SHEET_SORT_KEYS.includes(d.sheetSortKey) ? d.sheetSortKey : 'points',
       sheetSortDir: d && d.sheetSortDir===1 ? 1 : -1,
       hofTeams: d && Array.isArray(d.hofTeams) ? d.hofTeams.filter(x=>typeof x==='string') : null,
@@ -2306,6 +2358,8 @@ function saveUserSettings(){
         worstDivs: userSettings.worstDivs,
         winStreakDivs: userSettings.winStreakDivs,
         titleStreakDivs: userSettings.titleStreakDivs,
+        dashVerAll: userSettings.dashVerAll || {},
+        dashRows: userSettings.dashRows || {},
         sheetSortKey: userSettings.sheetSortKey,
         sheetSortDir: userSettings.sheetSortDir,
         hofTeams: userSettings.hofTeams,
@@ -3274,6 +3328,66 @@ function dashBWEntries(team){
     .map(s=>({season:s, ...seasonRecord(s.id)}))
     .filter(e=>e.games>0);
 }
+/* v159: the version knob + rows dropdown that sit left of the DIV buttons in each box. */
+function dashCtlHtml(kind){
+  const all = dashVerAll(kind), n = dashRowsFor(kind);
+  return `<div class="vctl" id="vctl-${kind}"><button type="button" class="knob${all?' right':''}" aria-pressed="${all}" title="${all?'Showing all game versions':'Showing the latest game version only'}"><span class="kl${all?'':' on-l'}">${esc(dashVerLabel())}</span><span class="tr"><i></i></span><span class="kl${all?' on-l':''}">All</span></button></div>
+  <div class="rctl" id="rctl-${kind}"><span class="lbl">Rows:</span><button type="button" class="rbtn${n!==3?' set':''}" aria-haspopup="listbox" aria-expanded="false" title="Rows per stat">${n} <span class="car">▾</span></button></div>`;
+}
+function dashRowsMenuHtml(kind){
+  const n = dashRowsFor(kind);
+  return `<div class="rmenu list" role="listbox">${[3,4,5,6,7,8,9,10].map(i=>`<div role="option" data-rows="${i}" class="${i===n?'cur':''}">${i}<small>rows</small></div>`).join('')}</div>`;
+}
+function paintDashCtl(){
+  ['best','worst','winStreak','titleStreak'].forEach(kind=>{
+    const all = dashVerAll(kind), n = dashRowsFor(kind);
+    const k = document.querySelector('#vctl-'+kind+' .knob');
+    if(k){
+      k.classList.toggle('right', all); k.setAttribute('aria-pressed', String(all));
+      k.title = all ? 'Showing all game versions' : 'Showing the latest game version only';
+      const ls = k.querySelectorAll('.kl'); if(ls[0]){ ls[0].textContent = dashVerLabel(); ls[0].classList.toggle('on-l', !all); ls[1].classList.toggle('on-l', all); }
+    }
+    const b = document.querySelector('#rctl-'+kind+' .rbtn');
+    if(b){ b.classList.toggle('set', n!==3); b.firstChild.textContent = n+' '; }
+  });
+}
+function closeRowsMenus(){
+  document.querySelectorAll('.rmenu').forEach(m=>{ const c = m.closest('.card'); m.remove(); if(c) c.classList.remove('menu-open'); });
+  document.querySelectorAll('.rbtn.open').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); });
+}
+document.addEventListener('click', e=>{
+  const kn = e.target.closest('.knob');
+  if(kn){
+    const wrap = kn.closest('.vctl'); const kind = wrap ? wrap.id.replace('vctl-','') : ''; if(!DIV_KEYS[kind]) return;
+    userSettings.dashVerAll = userSettings.dashVerAll || {};
+    if(userSettings.dashVerAll[kind]) delete userSettings.dashVerAll[kind]; else userSettings.dashVerAll[kind] = true;
+    closeRowsMenus(); renderDashBW(); saveUserSettings(); return;
+  }
+  const rb = e.target.closest('.rbtn');
+  if(rb){
+    const wrap = rb.closest('.rctl'); const kind = wrap ? wrap.id.replace('rctl-','') : ''; if(!DIV_KEYS[kind]) return;
+    const was = rb.classList.contains('open'); closeRowsMenus();
+    if(!was){
+      rb.classList.add('open'); rb.setAttribute('aria-expanded','true');
+      wrap.insertAdjacentHTML('beforeend', dashRowsMenuHtml(kind));
+      const c = wrap.closest('.card'); if(c) c.classList.add('menu-open');
+    }
+    return;
+  }
+  const opt = e.target.closest('.rmenu [data-rows]');
+  if(opt){
+    const wrap = opt.closest('.rctl'); const kind = wrap ? wrap.id.replace('rctl-','') : '';
+    if(DIV_KEYS[kind]){
+      userSettings.dashRows = userSettings.dashRows || {};
+      const n = Number(opt.dataset.rows);
+      if(n===3) delete userSettings.dashRows[kind]; else userSettings.dashRows[kind] = n;
+      closeRowsMenus(); renderDashBW(); saveUserSettings();
+    }
+    return;
+  }
+  closeRowsMenus();
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeRowsMenus(); });
 /* Division buttons for one card — independent per card, saved per account. */
 function divBtnsHtml(kind){
   const on = dashDivsOn(kind);
@@ -3297,13 +3411,13 @@ function paintDivBtns(){
 function dashBWCard(kind, team){
   const all = dashBWEntries(team);
   const on = dashDivsOn(kind);
-  const list = all.filter(e=> on.has(divisionOf(e.season)));
+  const list = all.filter(e=> on.has(divisionOf(e.season)) && dashVerOk(kind, e.season));
   if(!all.length) return `<div class="empty">Not enough data yet</div>`;
-  if(!list.length) return `<div class="empty">No seasons in the selected divisions — switch a number on above</div>`;
+  if(!list.length) return `<div class="empty">No seasons match the selected version and divisions</div>`;
   const color = kind==='best' ? 'turf' : 'red';
   return DASH_STATS.map(st=>{
     const desc = (kind==='best') === st.high;
-    const top = [...list].sort((a,b)=> desc ? st.val(b)-st.val(a) : st.val(a)-st.val(b)).slice(0,3);
+    const top = [...list].sort((a,b)=> desc ? st.val(b)-st.val(a) : st.val(a)-st.val(b)).slice(0,dashRowsFor(kind));
     return `<div class="dbbw-block">
       <div class="dbbw-cap">${st.cap}</div>
       ${top.map((e,i)=>{
@@ -3335,7 +3449,7 @@ function dashBWCard(kind, team){
 function streakSeasonsSorted(kind, team){
   const on = dashDivsOn(kind);
   return seasons.slice().sort((a,b)=> Number(a.number)-Number(b.number)).map(s=>({
-    s, ok: on.has(divisionOf(s)) && (!team || seasonTeamName(s)===team)
+    s, ok: on.has(divisionOf(s)) && dashVerOk(kind, s) && (!team || seasonTeamName(s)===team)
   }));
 }
 function streakLogos(list){
@@ -3382,7 +3496,7 @@ function winStreakTop(team, perSeason){
   }));
   /* longest first; equal length -> the more recent run first */
   runs.sort((a,b)=> b.len-a.len || Number(b.last.number)-Number(a.last.number));
-  return runs.slice(0,3);
+  return runs.slice(0,dashRowsFor('winStreak'));
 }
 function streakRowHtml(rk, val, color, logos, fallbackLabel, seasonHtml, midHtml, player){
   const crest = logos.length ? logos.map(lg=>`<img src="${esc(lg)}" alt="">`).join('') : `<span class="dbbw-dot">${esc(fallbackLabel||'')}</span>`;
@@ -3438,7 +3552,7 @@ function titleStreakCardHtml(team){
   const runs = titleRuns(team).map(titleRunInfo);
   runs.sort((a,b)=> b.len-a.len || Number(b.last.number)-Number(a.last.number));
   const span = r => r.first.id===r.last.id ? `Season ${esc(r.first.number)}` : `Season ${esc(r.first.number)} → ${esc(r.last.number)}`;
-  const top = runs.slice(0,3);
+  const top = runs.slice(0,dashRowsFor('titleStreak'));
   const empty = `<div class="empty">No title seasons in the selected divisions</div>`;
   return `<div class="dbbw-block"><div class="dbbw-cap">Longest title / perfect streak</div>${
       top.length ? top.map((r,i)=> streakRowHtml(i+1, r.len, 'gold', r.logos, r.first.number, span(r), titleIcons(r.len, r.perfect), null)).join('') : empty
@@ -3474,6 +3588,7 @@ function renderDashBW(){
   document.getElementById('db-best-body').innerHTML  = dashBWCard('best', t);
   document.getElementById('db-worst-body').innerHTML = dashBWCard('worst', t);
   paintDivBtns();
+  paintDashCtl();
   renderDashStreaks();
   const scope = t ? ' · ' + t : '';
   document.getElementById('db-best-scope').textContent  = scope;
@@ -3616,14 +3731,14 @@ function renderDashboard(){
     <div class="card accent-green">
       <div class="bw-head">
         <div class="section-title" style="margin-top:0">Best season <span id="db-best-scope" style="color:var(--ink-dim)"></span></div>
-        <div class="divctl" id="divctl-best"><span class="lbl">Div:</span>${divBtnsHtml('best')}</div>
+        <div class="hctl">${dashCtlHtml('best')}<div class="divctl" id="divctl-best"><span class="lbl">Div:</span>${divBtnsHtml('best')}</div></div>
       </div>
       <div id="db-best-body">${dashBWCard('best', dashBW.team)}</div>
     </div>
     <div class="card accent-red">
       <div class="bw-head">
         <div class="section-title" style="margin-top:0">Worst season <span id="db-worst-scope" style="color:var(--ink-dim)"></span></div>
-        <div class="divctl" id="divctl-worst"><span class="lbl">Div:</span>${divBtnsHtml('worst')}</div>
+        <div class="hctl">${dashCtlHtml('worst')}<div class="divctl" id="divctl-worst"><span class="lbl">Div:</span>${divBtnsHtml('worst')}</div></div>
       </div>
       <div id="db-worst-body">${dashBWCard('worst', dashBW.team)}</div>
     </div>
@@ -3635,14 +3750,14 @@ function renderDashboard(){
     <div class="card accent-green">
       <div class="bw-head">
         <div class="section-title" style="margin-top:0">Win streaks <span id="db-sw-scope" style="color:var(--ink-dim)"></span></div>
-        <div class="divctl" id="divctl-winStreak"><span class="lbl">Div:</span>${divBtnsHtml('winStreak')}</div>
+        <div class="hctl">${dashCtlHtml('winStreak')}<div class="divctl" id="divctl-winStreak"><span class="lbl">Div:</span>${divBtnsHtml('winStreak')}</div></div>
       </div>
       <div id="db-sw-body">${winStreakCardHtml(dashBW.team)}</div>
     </div>
     <div class="card accent-green">
       <div class="bw-head">
         <div class="section-title" style="margin-top:0">Title streaks <span id="db-st-scope" style="color:var(--ink-dim)"></span></div>
-        <div class="divctl" id="divctl-titleStreak"><span class="lbl">Div:</span>${divBtnsHtml('titleStreak')}</div>
+        <div class="hctl">${dashCtlHtml('titleStreak')}<div class="divctl" id="divctl-titleStreak"><span class="lbl">Div:</span>${divBtnsHtml('titleStreak')}</div></div>
       </div>
       <div id="db-st-body">${titleStreakCardHtml(dashBW.team)}</div>
     </div>
@@ -4697,7 +4812,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v158';
+const SCAN_BUILD = 'v159';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
