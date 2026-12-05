@@ -701,6 +701,18 @@ table.hs td.seasons{white-space:normal;min-width:74px}
    Season NN | NN Games — so every column starts in the same place on every row. */
 .dbbw-row{display:flex;align-items:center;gap:8px;padding:6.5px 0;font-size:13.5px;flex-wrap:wrap;row-gap:6px}
 .dbbw-row + .dbbw-row{border-top:1px solid var(--line)}
+/* v167: the row of the last COMPLETED season shines (ice blue, shimmer sweep) */
+.dbbw-row{position:relative}
+.dbbw-row.rec{background:linear-gradient(90deg,rgba(79,184,255,0),rgba(79,184,255,.09) 30%,rgba(79,184,255,.09) 70%,rgba(79,184,255,0))}
+.dbbw-row.rec,.dbbw-row.rec + .dbbw-row{border-top-color:transparent}
+.dbbw-row.rec::before,.dbbw-row.rec::after{content:'';position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,rgba(143,220,255,.25),rgba(143,220,255,.7),rgba(143,220,255,.25))}
+.dbbw-row.rec::before{top:0}.dbbw-row.rec::after{bottom:-1px}
+.dbbw-row .sh{position:absolute;left:0;right:0;height:1px;pointer-events:none;overflow:hidden}
+.dbbw-row .sh.t{top:0}.dbbw-row .sh.b{bottom:-1px}
+.dbbw-row .sh::after{content:'';position:absolute;top:0;height:1px;width:90px;background:linear-gradient(90deg,transparent,#fff,transparent);filter:drop-shadow(0 0 4px #bfeaff);animation:recsweep 3.2s ease-in-out infinite}
+.dbbw-row .sh.b::after{animation-delay:1.6s}
+@keyframes recsweep{0%{left:-90px}60%,100%{left:100%}}
+@media (prefers-reduced-motion:reduce){.dbbw-row .sh{display:none}}
 .dbbw-rank{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14.5px;color:var(--ink-faint);width:26px;flex:0 0 auto}
 .dbbw-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:18px;width:52px;flex:0 0 auto;line-height:1}
 .dbbw-dot{color:var(--ink-faint);font-size:12px;flex:0 0 auto}
@@ -3471,6 +3483,13 @@ function dashTopRated(seasonId){
   });
   return best;
 }
+/* The newest live season that is over: its result is decided (title / promoted / relegated / stayed),
+   i.e. not still 'progress'. While the next season is running the shine stays on this one. */
+function dashLastCompletedId(){
+  const done = seasons.filter(s=>{ const st = computeOutcome(s).state; return st!=='progress' && st!=='unknown'; })
+    .sort((a,b)=>(Number(b.number)||0)-(Number(a.number)||0));
+  return done.length ? done[0].id : null;
+}
 function dashBWEntries(team, kind){
   return dashAllSeasons(kind).filter(s=> dsVerOn(kind, s) && (!team || dsTeamName(s)===team))
     .map(s=>({season:s, ...dsRecord(s)}))
@@ -3674,6 +3693,7 @@ function dashBWCard(kind, team){
   if(!all.length) return `<div class="empty">Not enough data yet</div>`;
   if(!list.length) return `<div class="empty">No seasons match the selected version and divisions</div>`;
   const color = kind==='best' ? 'turf' : 'red';
+  const lastDone = dashLastCompletedId();
   return DASH_STATS.map(st=>{
     const desc = (kind==='best') === st.high;
     const top = [...list].sort((a,b)=> desc ? st.val(b)-st.val(a) : st.val(a)-st.val(b)).slice(0,dashRowsFor(kind));
@@ -3686,7 +3706,8 @@ function dashBWCard(kind, team){
           ? logos.map(lg=>`<img src="${esc(lg)}" alt="">`).join('')
           : (s.legacy ? '' : crestHTML(s, 20, 24, 10, esc(s.number)));
         const stp = s.legacy ? null : dashTopRated(s.id);
-        return `<div class="dbbw-row">
+        const rec = !s.legacy && s.id===lastDone;
+        return `<div class="dbbw-row${rec?' rec':''}">${rec?'<span class="sh t"></span><span class="sh b"></span>':''}
           <span class="dbbw-rank">#${i+1}</span>
           <span class="dbbw-val" style="color:var(--${color})">${st.per ? st.val(e).toFixed(2) : st.val(e)}</span>
           <span class="dbbw-dot">·</span>
@@ -5063,7 +5084,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v166';
+const SCAN_BUILD = 'v167';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
