@@ -2295,13 +2295,15 @@ function sanitizeDivs(v){
 }
 /* v159: per-box Dashboard controls (saved per account like the DIV buttons):
    dashVerAll[kind] = true -> include every game version (default: latest version only)
-   dashRows[kind]   = 3..10 rows per stat (default 3) */
+   dashRows[kind]   = one of DASH_ROW_STEPS rows per stat (default 3) */
+const DASH_ROW_STEPS = [3,5,10,15,20,25,30];
+function snapDashRows(n){ n = Number(n); if(!(n>=3)) return 3; return DASH_ROW_STEPS.reduce((b,x)=> Math.abs(x-n) < Math.abs(b-n) ? x : b, 3); }   /* older saved values (4, 6-9) snap to the nearest step */
 function sanitizeDashFlags(v){
   const out = {}; if(v && typeof v==='object') ['best','worst','winStreak','titleStreak'].forEach(k=>{ if(v[k]===true) out[k] = true; });
   return out;
 }
 function sanitizeDashRows(v){
-  const out = {}; if(v && typeof v==='object') ['best','worst','winStreak','titleStreak'].forEach(k=>{ const n = Number(v[k]); if(n>=3 && n<=10 && n%1===0) out[k] = n; });
+  const out = {}; if(v && typeof v==='object') ['best','worst','winStreak','titleStreak'].forEach(k=>{ const n = snapDashRows(v[k]); if(Number(v[k])>=3 && n!==3) out[k] = n; });
   return out;
 }
 /* v163: per-box list of game versions switched OFF in the Games dropdown (only used while the switch is on "All").
@@ -2311,7 +2313,7 @@ function sanitizeDashVerOff(v){
   return out;
 }
 function dashVerOffSet(kind){ return new Set((userSettings.dashVerOff||{})[kind]||[]); }
-function dashRowsFor(kind){ const n = Number((userSettings.dashRows||{})[kind]); return n>=3 && n<=10 ? n : 3; }
+function dashRowsFor(kind){ return snapDashRows((userSettings.dashRows||{})[kind]); }
 function dashVerAll(kind){ return !!(userSettings.dashVerAll||{})[kind]; }
 /* A season passes the version switch when "All" is on, or when it is in the newest game version. */
 function dashVerOk(kind, s){
@@ -3492,7 +3494,7 @@ function dashVerMenuHtml(kind){
 }
 function dashRowsMenuHtml(kind){
   const n = dashRowsFor(kind);
-  return `<div class="rmenu list" role="listbox">${[3,4,5,6,7,8,9,10].map(i=>`<div role="option" data-rows="${i}" class="${i===n?'cur':''}">${i}<small>rows</small></div>`).join('')}</div>`;
+  return `<div class="rmenu list" role="listbox">${DASH_ROW_STEPS.map(i=>`<div role="option" data-rows="${i}" class="${i===n?'cur':''}">${i}<small>rows</small></div>`).join('')}</div>`;
 }
 function paintDashCtl(){
   ['best','worst','winStreak','titleStreak'].forEach(kind=>{
@@ -5061,7 +5063,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v165';
+const SCAN_BUILD = 'v166';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
