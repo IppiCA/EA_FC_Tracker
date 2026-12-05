@@ -481,11 +481,18 @@ table.hs td.seasons{white-space:normal;min-width:74px}
 .seasonbar .sp.active .sp-t{color:#081008; opacity:.75}
 /* Each season colour gets its own selected gradient in its own hue. */
 .seasonbar .sp.active.res-title{background:linear-gradient(90deg,var(--turf),#c4ffe0)}
-.seasonbar .sp.active.res-perfect{background:linear-gradient(90deg,var(--violet),#d9ccff)}
+.seasonbar .sp.active.res-perfect{background:linear-gradient(90deg,#7B5CF0,#b7a2ff); color:#fff; border-color:rgba(240,196,100,.8); box-shadow:0 0 10px rgba(139,108,255,.6)}
+.seasonbar .sp.active.res-perfect .sp-badge{color:#ffe29a}
 .seasonbar .sp.active.res-relegated{background:linear-gradient(90deg,var(--red),#ffb3bd)}
 .seasonbar .sp.active.res-promoted{background:linear-gradient(90deg,#5B8FD9,#bcd6fb)}
 .sp.res-title{border-color:rgba(60,255,154,.55); color:var(--turf); background:rgba(60,255,154,.10)}
-.sp.res-perfect{border-color:rgba(139,108,255,.55); color:var(--violet); background:rgba(139,108,255,.12)}
+.sp.res-perfect{border-color:rgba(139,108,255,.65); color:#b8a8ff; background:rgba(139,108,255,.14); box-shadow:0 0 7px rgba(139,108,255,.3)}
+/* v158: perfect season = violet tab with a gold star; the inactive tab has a gold halo behind the star
+   plus a faint violet glow, the selected tab gets the stronger glow (rule above). */
+.sp.res-perfect .sp-badge{position:relative; display:inline-block; z-index:0; color:var(--gold)}
+.sp.res-perfect .sp-badge::before{content:''; position:absolute; left:50%; top:50%; width:24px; height:24px; transform:translate(-50%,-50%); background:radial-gradient(circle,rgba(240,196,100,.6) 0%,rgba(240,196,100,.2) 45%,transparent 70%); z-index:-1; border-radius:50%; pointer-events:none}
+.pill.perfect{background:rgba(139,108,255,.2); color:#cfc3ff; box-shadow:inset 0 0 0 1px rgba(240,196,100,.55)}
+.pill.perfect b{color:var(--gold); font-weight:700}
 .sp.res-relegated{border-color:rgba(255,92,114,.55); color:var(--red); background:rgba(255,92,114,.10)}
 .sp.res-promoted{border-color:rgba(91,143,217,.6); color:#8FB8F2; background:rgba(91,143,217,.12)}
 .sp.res-stay{border-color:var(--line); color:var(--ink-dim)}
@@ -4690,7 +4697,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v157';
+const SCAN_BUILD = 'v158';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
@@ -7155,8 +7162,8 @@ function seasonStatsPanel(sid){
        manual overrides; promotion is always computed (it has no manual flag). */
     const f = seasonResultFlags(s);
     const o = computeOutcome(s);
-    if(f.champion) badge = `<div style="margin-top:10px"><span class="pill win">🏆 Champions</span></div>`;
-    else if(f.perfectSeason) badge = `<div style="margin-top:10px"><span class="pill" style="background:rgba(139,108,255,.16);color:var(--violet)">✦ Perfect season</span></div>`;
+    /* v158: a perfect season is also a title - show both tags side by side (it used to show only Champions). */
+    if(f.champion || f.perfectSeason) badge = `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><span class="pill win">🏆 Champions</span>${f.perfectSeason?`<span class="pill perfect"><b>✦</b> Perfect season</span>`:''}</div>`;
     else if(f.relegated) badge = `<div style="margin-top:10px"><span class="pill loss">▼ Relegated</span></div>`;
     else if(o.state==='promoted') badge = `<div style="margin-top:10px"><span class="pill win">⬆ Promoted</span></div>`;
     else if(o.state==='progress') badge = `<div style="margin-top:10px"><span class="pill" style="background:rgba(255,255,255,.14);color:var(--ink)">In progress</span></div>`;
@@ -7284,8 +7291,8 @@ function seasonBarHTML(){
     const f = seasonResultFlags(s);
     const o = computeOutcome(s);
     const played = seasonRecord(s.id).games > 0;
-    const cls = !played ? 'future' : f.champion ? 'res-title' : f.perfectSeason ? 'res-perfect' : f.relegated ? 'res-relegated' : (o.state==='promoted' ? 'res-promoted' : (o.state==='progress' ? 'res-progress' : 'res-stay'));
-    const badge = f.champion ? '🏆' : f.perfectSeason ? '✦' : f.relegated ? '▼' : (o.state==='promoted' ? '⬆' : '');
+    const cls = !played ? 'future' : f.perfectSeason ? 'res-perfect' : f.champion ? 'res-title' : f.relegated ? 'res-relegated' : (o.state==='promoted' ? 'res-promoted' : (o.state==='progress' ? 'res-progress' : 'res-stay'));
+    const badge = f.perfectSeason ? '✦' : f.champion ? '🏆' : f.relegated ? '▼' : (o.state==='promoted' ? '⬆' : '');
     /* Just the number + one crest per team (a mid-season switch shows "crest / crest");
        a team without a logo falls back to its name. Full name stays in the tooltip. */
     const tlist = seasonTeams(s);
