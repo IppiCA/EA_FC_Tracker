@@ -2682,7 +2682,7 @@ function computeOutcome(s){
      all-wins run and it's perfect. */
   const perfect = r.games>0 && r.l===0 && r.d===0 && state==='title' && div===1;
   let nextDivision = div;
-  if(state==='promoted') nextDivision = Math.max(1, div-1);
+  if(state==='promoted' || state==='title') nextDivision = Math.max(1, div-1);   /* a title below Div 1 promotes too */
   else if(state==='relegated') nextDivision = Math.min(5, div+1);
   return {div, rule, points:r.points, games:r.games, state, perfect, nextDivision};
 }
@@ -3368,12 +3368,16 @@ function dashLegacySeasons(){
       const pts = gs.reduce((n,g)=>{ const f=Number(g.goalsFor), a=Number(g.goalsAgainst); return n + (f>a?3:f===a?1:0); },0);
       const rule = DIVISION_RULES[myDiv];
       const won = gs.every(g=>Number(g.goalsFor)>Number(g.goalsAgainst));
-      let state = 'stayed';
+      /* result: stored flags / banner first ("CHAMPIONS", "RELEGATION", "STAYING IN DIVISION"), else the point lines.
+         A title below Div 1 promotes too (your live seasons do the same: S1 Div 5 title -> S2 Div 4). */
+      let state;
       if(s.champions || pts>=rule.title) state = 'title';
       else if(s.relegated) state = 'relegated';
+      else if(/STAYING/i.test(String(s.banner||''))) state = 'stayed';
       else if(rule.promotion!=null && pts>=rule.promotion) state = 'promoted';
-      else if(rule.relegation!=null && pts<=rule.relegation) state = 'relegated';
-      if(state==='promoted') div = Math.max(1, myDiv-1);
+      else if(rule.relegation!=null && pts + Math.max(0, SEASON_GAMES-gs.length)*3 <= rule.relegation) state = 'relegated';
+      else state = 'stayed';
+      if(state==='promoted' || state==='title') div = Math.max(1, myDiv-1);
       else if(state==='relegated') div = Math.min(5, myDiv+1);
       if(s.counted === false) return;
       const cg = gs.filter(g=> g.countsInStats!==false).map(g=>({gn:Number(g.gameNumber)||0, gf:Number(g.goalsFor), ga:Number(g.goalsAgainst)}))
@@ -5026,7 +5030,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v163';
+const SCAN_BUILD = 'v164';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
