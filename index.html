@@ -144,6 +144,12 @@ nav.tabbar{display:none}
 .tr-legend b{color:var(--ink);font-weight:600}
 .tr-legend .claimed{color:var(--gold);font-weight:600}
 .tr-legend .todo{color:var(--ink-faint)}
+.tr-legend .tr-knob{margin-left:auto}
+.tr-legend .knob{font-size:11px;gap:7px}
+.tr-legend .knob .tr{width:30px;height:15px}
+.tr-legend .knob .tr i{width:11px;height:11px}
+.tr-legend .knob.right .tr i{left:16px}
+.card.accent-gold .knob .tr i{background:linear-gradient(90deg,#b88a2e,var(--gold),#ffe7a8);box-shadow:0 2px 8px rgba(240,196,100,.35)}
 /* Best/Worst row needs the same 14px rhythm as the KPI rows above it. */
 .db-bwgrid{margin-top:14px}
 .card.accent-plain::before{display:none}
@@ -2273,7 +2279,7 @@ async function dbDelete(collection, id){
    cover `settings` yet, everything keeps working in-memory — it just won't
    stick across logins (and a toast points to the missing rule). */
 const SHEET_SORT_KEYS = ['apps','goals','assists','points','motm','avg'];
-let userSettings = { bestDivs:[1,2,3,4,5], worstDivs:[1,2,3,4,5], winStreakDivs:[1,2,3,4,5], titleStreakDivs:[1,2,3,4,5], dashVerAll:{}, dashVerOff:{}, dashRows:{}, sheetSortKey:'points', sheetSortDir:-1, hofTeams:null, hofSortKey:'pts', hofSortDir:-1,
+let userSettings = { bestDivs:[1,2,3,4,5], worstDivs:[1,2,3,4,5], winStreakDivs:[1,2,3,4,5], titleStreakDivs:[1,2,3,4,5], dashVerAll:{}, dashVerOff:{}, trophyAll:false, dashRows:{}, sheetSortKey:'points', sheetSortDir:-1, hofTeams:null, hofSortKey:'pts', hofSortDir:-1,
   hsTeams:null, hsSKey:'pts', hsSDir:-1, hsGKey:'pts', hsGDir:-1, hsTopS:true, hsTopG:true,
   cmTitle:'all', cmMetric:'games', cmCols:'top10' };
 let settingsSaveTimer = null;
@@ -2329,6 +2335,7 @@ function applySettings(){
   hsGKey = userSettings.hsGKey; hsGDir = userSettings.hsGDir;
   hsTopS = userSettings.hsTopS; hsTopG = userSettings.hsTopG;
   if(currentTab==='dashboard' && document.getElementById('db-best-body')) renderDashBW();
+  else if(currentTab==='trophy') render();
   else if(currentTab==='history') render();
   else if(currentTab==='hof') render();
   else if(currentTab==='highscores') render();
@@ -2347,6 +2354,7 @@ async function loadUserSettings(){
       titleStreakDivs: sanitizeDivs(d ? d.titleStreakDivs : null),
       dashVerAll: sanitizeDashFlags(d ? d.dashVerAll : null),
       dashVerOff: sanitizeDashVerOff(d ? d.dashVerOff : null),
+      trophyAll: !!(d && d.trophyAll === true),
       dashRows: sanitizeDashRows(d ? d.dashRows : null),
       sheetSortKey: d && SHEET_SORT_KEYS.includes(d.sheetSortKey) ? d.sheetSortKey : 'points',
       sheetSortDir: d && d.sheetSortDir===1 ? 1 : -1,
@@ -2388,6 +2396,7 @@ function saveUserSettings(){
         titleStreakDivs: userSettings.titleStreakDivs,
         dashVerAll: userSettings.dashVerAll || {},
         dashVerOff: userSettings.dashVerOff || {},
+        trophyAll: !!userSettings.trophyAll,
         dashRows: userSettings.dashRows || {},
         sheetSortKey: userSettings.sheetSortKey,
         sheetSortDir: userSettings.sheetSortDir,
@@ -2728,16 +2737,32 @@ const TROPHY_SLOTS = [
   {key:'d2',      label:'Division 2 Title', left:'68.27%', top:'73.27%'},
   {key:'d3',      label:'Division 3 Title', left:'81.16%', top:'73.33%'},
 ];
+/* v165: switch bottom right - "EA FC 27" = the newest game version only, "All" = every live season + the archive
+   (FIFA 20 ... EA FC 26, divisions worked out in dashLegacyBuild). */
 function trophyCounts(){
   const c = {d1:0, d2:0, d3:0, d4:0, d5:0, perfect:0};
+  const all = !!userSettings.trophyAll;
+  const latest = moLatestVersionKey();
   seasons.forEach(s=>{
+    if(!all && latest && moNormVer(s.gameVersion)!==latest) return;
     const f = seasonResultFlags(s);   // honors manual champion / perfect overrides
     if(f.champion) c['d'+divisionOf(s)]++;
     if(f.perfectSeason) c.perfect++;
   });
+  if(all) dashLegacyBuild().forEach(s=>{
+    if(s.flags.champion) c['d'+s.division]++;
+    if(s.flags.perfectSeason) c.perfect++;
+  });
   return c;
 }
+function trophyKnobHtml(){
+  const all = !!userSettings.trophyAll;
+  return `<div class="vctl tr-knob" id="vctl-trophy"><button type="button" class="knob${all?' right':''}" aria-pressed="${all}" title="${all?'Counting every game version, including the old archive':'Counting the latest game version only'}"><span class="kl${all?'':' on-l'}">${esc(dashVerLabel())}</span><span class="tr"><i></i></span><span class="kl${all?' on-l':''}">All</span></button></div>`;
+}
 function renderTrophy(){
+  if(userSettings.trophyAll && !legacyCache){
+    loadLegacyDocs().then(()=>{ if(currentTab==='trophy') render(); }).catch(()=>{});
+  }
   const c = trophyCounts();
   const claimed = TROPHY_SLOTS.filter(sl=>c[sl.key]>0);
   const todo    = TROPHY_SLOTS.filter(sl=>c[sl.key]===0);
@@ -2759,6 +2784,7 @@ function renderTrophy(){
       <span class="todo">${todo.length ? 'Still to win: '+todo.map(sl=>sl.label).join(' · ') : 'Cabinet complete — all 6 claimed 🎉'}</span>
       <span class="dot"></span>
       <span class="todo">Perfect Season = Division 1 title won with every single game a win</span>
+      ${trophyKnobHtml()}
     </div>
   </div>`;
 }
@@ -3350,7 +3376,10 @@ const DASH_STATS = [
    Archive limits: no performance ratings (so no top-rated player on those rows). The division is
    worked out by walking the ladder from Div 5 (FIFA 20: Div 1) with the live point rules. */
 let _dashLegacyFor = null, _dashLegacy = [];
-function dashLegacySeasons(){
+function dashLegacySeasons(){ return dashLegacyBuild().filter(s=>!s.uncounted && s.games.length); }
+/* Every archive season with its worked-out division and result. Seasons that do not count towards
+   the stats (the early climb) are kept and flagged `uncounted`: the Trophy Room still counts their titles. */
+function dashLegacyBuild(){
   if(!legacyCache) return [];
   if(_dashLegacyFor === legacyCache) return _dashLegacy;
   const out = [];
@@ -3379,13 +3408,11 @@ function dashLegacySeasons(){
       else state = 'stayed';
       if(state==='promoted' || state==='title') div = Math.max(1, myDiv-1);
       else if(state==='relegated') div = Math.min(5, myDiv+1);
-      if(s.counted === false) return;
       const cg = gs.filter(g=> g.countsInStats!==false).map(g=>({gn:Number(g.gameNumber)||0, gf:Number(g.goalsFor), ga:Number(g.goalsAgainst)}))
         .sort((a,b)=>a.gn-b.gn);
-      if(!cg.length) return;
       out.push({ id:'L:'+tt.titleKey+':'+s.season, legacy:true, number:Number(s.season), titleKey:tt.titleKey, titleName:String(tt.title||tt.titleKey),
         team:String(s.team||''), division:myDiv, ord:ti*1000+Number(s.season),
-        flags:{champion: state==='title', perfectSeason: !!s.perfectSeason || (state==='title' && myDiv===1 && won), relegated: state==='relegated'}, games:cg });
+        flags:{champion: state==='title', perfectSeason: !!s.perfectSeason || (state==='title' && myDiv===1 && won), relegated: state==='relegated'}, games:cg, uncounted: s.counted===false });
     });
   });
   _dashLegacyFor = legacyCache; _dashLegacy = out; return out;
@@ -3557,6 +3584,10 @@ document.addEventListener('click', e=>{
   }
   if(e.target.closest('.sgrid')) return;
   const kn = e.target.closest('.knob');
+  if(kn && kn.closest('#vctl-trophy')){
+    userSettings.trophyAll = !userSettings.trophyAll;
+    saveUserSettings(); render(); return;
+  }
   if(kn){
     const wrap = kn.closest('.vctl'); const kind = wrap ? wrap.id.replace('vctl-','') : ''; if(!DIV_KEYS[kind]) return;
     userSettings.dashVerAll = userSettings.dashVerAll || {};
@@ -5030,7 +5061,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v164';
+const SCAN_BUILD = 'v165';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
