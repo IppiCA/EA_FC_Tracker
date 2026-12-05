@@ -741,6 +741,24 @@ table.hs td.seasons{white-space:normal;min-width:74px}
 .card.accent-red .rbtn.open,.card.accent-red .rbtn.set{background:linear-gradient(90deg,var(--red),#ff9aa8);color:#1c070c;box-shadow:0 4px 14px rgba(255,92,114,.25)}
 .rbtn .car{font-size:7px;opacity:.8}
 .card.menu-open{z-index:60}
+/* v162: season picker left of the W/D/L chips - 20 mini squares per page, newest first */
+.sctl{position:relative;display:flex;align-items:center;flex:0 0 auto}
+.sbtn{height:20px;border-radius:5px;border:1px solid var(--line);background:transparent;color:var(--ink-dim);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;padding:0 7px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;letter-spacing:.03em}
+.sbtn:hover{color:var(--ink);border-color:var(--ink-faint)}
+.sbtn.open,.sbtn.set{border-color:transparent;background:linear-gradient(90deg,var(--turf-dim),var(--turf) 50%,#A7FFD9);color:#061209;box-shadow:0 4px 14px rgba(60,255,154,.22)}
+.sbtn .car{font-size:8px;opacity:.8}
+.rmenu.sgrid{min-width:0;padding:8px;right:0;left:auto}
+.sgrid .sg{display:grid;grid-template-columns:repeat(5,26px);gap:4px}
+.sgrid .sq{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--ink-dim);cursor:pointer;background:transparent}
+.sgrid .sq:hover{border-color:var(--ink-faint);color:var(--ink)}
+.sgrid .sq.champ{color:var(--gold);border-color:rgba(240,196,100,.45)}
+.sgrid .sq.perf{color:var(--violet);border-color:rgba(139,108,255,.5)}
+.sgrid .sq.rel{color:var(--red);border-color:rgba(255,92,114,.4)}
+.sgrid .sq.cur{background:linear-gradient(90deg,var(--turf-dim),var(--turf) 50%,#A7FFD9);color:#061209;border-color:transparent;box-shadow:0 3px 10px rgba(60,255,154,.25)}
+.sgrid .sp-foot{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-family:'Rajdhani',sans-serif;font-size:10px;color:var(--ink-faint);letter-spacing:.06em}
+.sgrid .arr{width:20px;height:16px;border-radius:4px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--ink-dim);cursor:pointer;user-select:none}
+.sgrid .arr:hover{border-color:var(--ink-faint);color:var(--ink)}
+.sgrid .arr.off{opacity:.3;pointer-events:none}
 .rmenu{position:absolute;top:calc(100% + 6px);right:0;z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 18px 44px rgba(0,0,0,.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-width:84px}
 .rmenu.list div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 9px;border-radius:7px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;color:var(--ink-dim);cursor:pointer;white-space:nowrap}
 .rmenu.list div small{font-size:9px;color:var(--ink-faint);font-weight:500;letter-spacing:.04em}
@@ -3124,6 +3142,7 @@ function wireMonthlyHandlers(){
 
 const TABS = ['dashboard','log','squad','settings','history','hof','highscores','trophy','worldmap','titles','matrix','monthly'];
 function setTab(t, fromHash){
+  if(t!==currentTab){ dashSeasonSel = null; }
   if(currentTab==='log' && t!=='log'){
     /* Leaving Log Match: drop any in-progress / being-edited match so the tab always
        opens as a FRESH, EMPTY form (user rule — "log match" in the nav = new match).
@@ -3427,11 +3446,76 @@ function paintDashCtl(){
     if(b){ b.classList.toggle('set', n!==3); b.firstChild.textContent = n+' '; }
   });
 }
+/* v162: which season the Dashboard's season panel shows. null = the current (newest) season;
+   it jumps back to that whenever you leave the Dashboard (see setTab). */
+let dashSeasonSel = null, dashSeasonPage = 0;
+const DASH_SEASON_PAGE = 20;
+function dashSeasonsDesc(){ return seasons.slice().sort((a,b)=>(Number(b.number)||0)-(Number(a.number)||0)); }
+function dashSeasonShown(){
+  const cur = seasons.find(s=>s.id===currentSeasonId()) || seasons[0];
+  return (dashSeasonSel && seasons.find(s=>s.id===dashSeasonSel)) || cur;
+}
+function dashSeasonCtlHtml(){
+  const s = dashSeasonShown(); if(!s || seasons.length<2) return '';
+  const isCur = s.id === (dashSeasonsDesc()[0]||{}).id;
+  return `<div class="sctl" id="sctl"><button type="button" class="sbtn${isCur?'':' set'}" aria-haspopup="listbox" aria-expanded="false" title="Pick a season">S${esc(s.number)} <span class="car">▾</span></button></div>`;
+}
+function dashSeasonMenuHtml(){
+  const all = dashSeasonsDesc(), pages = Math.max(1, Math.ceil(all.length/DASH_SEASON_PAGE));
+  dashSeasonPage = Math.min(Math.max(0, dashSeasonPage), pages-1);
+  const shown = dashSeasonShown();
+  const sq = all.slice(dashSeasonPage*DASH_SEASON_PAGE, (dashSeasonPage+1)*DASH_SEASON_PAGE).map(s=>{
+    const f = seasonResultFlags(s);
+    const cls = (s.id===shown.id?'cur ':'') + (f.perfectSeason?'perf':f.champion?'champ':f.relegated?'rel':'');
+    return `<div class="sq ${cls}" role="option" data-season="${esc(s.id)}" title="Season ${esc(s.number)} · ${esc(seasonTeamName(s))}">${esc(s.number)}</div>`;
+  }).join('');
+  return `<div class="rmenu sgrid" role="listbox"><div class="sg">${sq}</div>
+    <div class="sp-foot"><span class="arr${dashSeasonPage<=0?' off':''}" data-spage="-1">◀</span><span>${dashSeasonPage+1} / ${pages}</span><span class="arr${dashSeasonPage>=pages-1?' off':''}" data-spage="1">▶</span></div></div>`;
+}
+function redrawDashSeason(){
+  const el = document.getElementById('db-season-sec'); if(!el) return;
+  const s = dashSeasonShown(); if(!s) return;
+  el.innerHTML = dashSeasonSecHtml(s);
+}
+function dashSeasonSecHtml(s){
+  const isCur = s.id === (dashSeasonsDesc()[0]||{}).id;
+  return `<div class="section-title" style="display:flex;align-items:center;gap:10px">
+    ${crestHTML(s, 46, 52, 19, esc(s.number))}
+    <span>${isCur?'Current season':'Season '+esc(s.number)} · ${esc(seasonTeamName(s))} <span class="tag">${esc(s.gameVersion||'')}</span></span>
+  </div>
+  ${seasonPanel(s, dashSeasonCtlHtml())}`;
+}
 function closeRowsMenus(){
   document.querySelectorAll('.rmenu').forEach(m=>{ const c = m.closest('.card'); m.remove(); if(c) c.classList.remove('menu-open'); });
-  document.querySelectorAll('.rbtn.open').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); });
+  document.querySelectorAll('.rbtn.open,.sbtn.open').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); });
 }
 document.addEventListener('click', e=>{
+  const sb = e.target.closest('.sbtn');
+  if(sb){
+    const wrap = sb.closest('.sctl'); const was = sb.classList.contains('open'); closeRowsMenus();
+    if(!was){
+      const idx = dashSeasonsDesc().findIndex(s=>s.id===dashSeasonShown().id);
+      dashSeasonPage = Math.max(0, Math.floor(idx/DASH_SEASON_PAGE));
+      sb.classList.add('open'); sb.setAttribute('aria-expanded','true');
+      wrap.insertAdjacentHTML('beforeend', dashSeasonMenuHtml());
+      const c = wrap.closest('.card'); if(c) c.classList.add('menu-open');
+    }
+    return;
+  }
+  const sa = e.target.closest('.sgrid [data-spage]');
+  if(sa){
+    dashSeasonPage += Number(sa.dataset.spage);
+    const menu = sa.closest('.rmenu'); const wrap = menu.parentNode;
+    menu.remove(); wrap.insertAdjacentHTML('beforeend', dashSeasonMenuHtml());
+    return;
+  }
+  const sq = e.target.closest('.sgrid [data-season]');
+  if(sq){
+    const latest = (dashSeasonsDesc()[0]||{}).id;
+    dashSeasonSel = sq.dataset.season === latest ? null : sq.dataset.season;
+    closeRowsMenus(); redrawDashSeason(); return;
+  }
+  if(e.target.closest('.sgrid')) return;
   const kn = e.target.closest('.knob');
   if(kn){
     const wrap = kn.closest('.vctl'); const kind = wrap ? wrap.id.replace('vctl-','') : ''; if(!DIV_KEYS[kind]) return;
@@ -3837,13 +3921,7 @@ function renderDashboard(){
     </div>
   </div>
 
-  ${activeSeason ? `
-  <div class="section-title" style="display:flex;align-items:center;gap:10px">
-    ${crestHTML(activeSeason, 46, 52, 19, esc(activeSeason.number))}
-    <span>Current season · ${esc(seasonTeamName(activeSeason))} <span class="tag">${esc(activeSeason.gameVersion||'')}</span></span>
-  </div>
-  ${seasonPanel(activeSeason)}
-  ` : ''}
+  ${activeSeason ? `<div id="db-season-sec">${dashSeasonSecHtml(dashSeasonShown())}</div>` : ''}
 
   `;
 }
@@ -3966,7 +4044,7 @@ document.addEventListener('click', e=>{
   render();
 });
 
-function seasonPanel(s){
+function seasonPanel(s, ctl){
   const r = seasonRecord(s.id);
   /* Per-game average for the season (up to 2 decimals, trimmed: 2.33 / 2.3 / 2). */
   const pgF = v => r.games ? String(Math.round(v / r.games * 100) / 100) : '';
@@ -3977,8 +4055,8 @@ function seasonPanel(s){
   const divPill = o.games>0?`<span class="tag" style="font-size:12px">Division ${o.div} · ${oLbl} · ${o.points} pts · next season: Division ${o.nextDivision}${o.perfect?' · ✦ Perfect':''}</span>`:'';
   return `<div class="card">
     ${divPill
-      ? `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px">${divPill}${formTickerHtml(s.id,10)}</div>`
-      : `<div style="display:flex; justify-content:flex-end; margin-bottom:12px">${formTickerHtml(s.id,10)}</div>`}
+      ? `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px">${divPill}<div style="display:flex;align-items:flex-start;gap:10px;margin-left:auto">${ctl||''}${formTickerHtml(s.id,10)}</div></div>`
+      : `<div style="display:flex; justify-content:flex-end; align-items:flex-start; gap:10px; margin-bottom:12px">${ctl||''}${formTickerHtml(s.id,10)}</div>`}
     <div class="season-kpis">
       <div class="stat" style="padding:0"><div class="num" style="font-size:24px">${r.games}</div><div class="lbl">Games</div></div>
       <div class="stat" style="padding:0"><div class="num" style="font-size:24px">${r.points}</div><div class="lbl">Points</div></div>
@@ -4886,7 +4964,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v161';
+const SCAN_BUILD = 'v162';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
