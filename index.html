@@ -2677,7 +2677,7 @@ function seasonIsFinal(s, r){
    can't reach promotion (Div 2–4) or the title (all divisions). */
 function stayedClinched(r, rule){
   const remaining = Math.max(0, SEASON_GAMES - r.games);
-  if(rule.relegation!=null && r.points <= rule.relegation) return false;
+  if(rule.relegation!=null && r.points < rule.relegation) return false;   /* the line is the points you need to STAY (Div 1: 14) */
   if(rule.title!=null && r.points + remaining*3 >= rule.title) return false;
   if(rule.promotion!=null && r.points + remaining*3 >= rule.promotion) return false;
   return true;
@@ -2692,7 +2692,7 @@ function computeOutcome(s){
     else if(rule.promotion!=null && r.points >= rule.promotion) state = 'promoted';
     /* Relegated only when unavoidable: even winning EVERY remaining match would not
        clear the relegation line. */
-    else if(rule.relegation!=null && r.points + Math.max(0, SEASON_GAMES - r.games)*3 <= rule.relegation) state = 'relegated';
+    else if(rule.relegation!=null && r.points + Math.max(0, SEASON_GAMES - r.games)*3 < rule.relegation) state = 'relegated';
     /* Stayed: clinched mid-season (see stayedClinched) OR the season is finished. */
     else if(stayedClinched(r, rule) || seasonIsFinal(s, r)) state = 'stayed';
     else state = 'progress';
@@ -3418,7 +3418,7 @@ function dashLegacyBuild(){
       else if(s.relegated) state = 'relegated';
       else if(/STAYING/i.test(String(s.banner||''))) state = 'stayed';
       else if(rule.promotion!=null && pts>=rule.promotion) state = 'promoted';
-      else if(rule.relegation!=null && pts + Math.max(0, SEASON_GAMES-gs.length)*3 <= rule.relegation) state = 'relegated';
+      else if(rule.relegation!=null && pts + Math.max(0, SEASON_GAMES-gs.length)*3 < rule.relegation) state = 'relegated';
       else state = 'stayed';
       if(state==='promoted' || state==='title') div = Math.max(1, myDiv-1);
       else if(state==='relegated') div = Math.min(5, myDiv+1);
@@ -5084,7 +5084,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v167';
+const SCAN_BUILD = 'v168';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
@@ -6537,7 +6537,7 @@ function seasonEditCard(s){
   const rule = o.rule;
   const threshold = rule.title!=null?`Title ${rule.title}`:'';
   const promo = rule.promotion!=null?` · Promote ${rule.promotion}`:'';
-  const releg = rule.relegation!=null?` · Relegate ≤${rule.relegation}`:'';
+  const releg = rule.relegation!=null?` · Stay ≥${rule.relegation}`:'';
   return `<div class="card" style="margin-bottom:14px" data-season-card="${s.id}">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px">
       <div style="display:flex; align-items:center; gap:12px">
