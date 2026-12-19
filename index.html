@@ -604,6 +604,14 @@ table.hs td.seasons{white-space:normal;min-width:74px}
 ::placeholder{color:var(--ink-faint)}
 .link-btn{background:none;border:none;color:var(--turf);font-size:12.5px;font-weight:600;padding:0}
 .subtle{color:var(--ink-faint); font-size:12.5px}
+.pingline{display:flex; align-items:center; gap:7px; margin:5px 0 0; font-size:11px; color:var(--ink-faint); line-height:1}
+.pingline .pi{display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
+.pingline .sepd{opacity:.4}
+.pingline .bars{display:inline-flex; align-items:flex-end; gap:1.5px; height:10px}
+.pingline .bars i{width:3px; border-radius:1px; background:rgba(255,255,255,.14)}
+.pingline .bars i:nth-child(1){height:4px}.pingline .bars i:nth-child(2){height:7px}.pingline .bars i:nth-child(3){height:10px}
+.pingline .pi-low .lit{background:var(--turf)}.pingline .pi-mid .lit{background:var(--gold)}.pingline .pi-high .lit{background:var(--red)}
+.pingline .pi-none{opacity:.55}
 /* ---- "About" splash: framed login-screen art, toggled by the top-left logo ---- */
 .rail-brand{cursor:pointer}
 .rail-brand:hover .crest{box-shadow:0 0 24px rgba(60,255,154,.6)}
@@ -5084,7 +5092,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v168';
+const SCAN_BUILD = 'v169';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
@@ -7409,6 +7417,11 @@ function histGames(){ const sid = histSeasonId(); return (sid ? gamesFor(sid) : 
 
 /* The opponent's players, one chip each: [console/pc icon] gamertag [country flag] —
    the flag only, never the country name. */
+function pingLineHtml(g){
+  const one=(name,q)=>{ const n={low:3,mid:2,high:1}[q]||0, c=q||'none';
+    return `<span class="pi pi-${c}" title="${name} ping: ${q||'not logged'}">${name} <span class="bars">${[1,2,3].map(k=>`<i class="${k<=n?'lit':''}"></i>`).join('')}</span></span>`; };
+  return `<div class="pingline">${one('Ippi90',g.pingIppi)}<span class="sepd">·</span>${one('SteBo1339',g.pingStebo)}</div>`;
+}
 function oppTagsLine(g){
   const out = [];
   for(let i=0;i<2;i++){
@@ -7496,6 +7509,7 @@ function historyTile(g, popup=false){
       <span style="display:inline-flex;align-items:center;gap:7px;font-weight:600; font-size:14.5px">${esc(g.opponentTeam||'—')}</span>
     </div>
     <div class="subtle" style="margin-top:3px">${allView && s ? 'Season #'+esc(s.number)+' · ' : ''}${g.homeAway==='home'?'Home':'Away'} · Game ${gamePosition(g.seasonId, g.id) || (g.gameNumber||'')}</div>
+    ${pingLineHtml(g)}
     ${oppTagsLine(g)}
     <div class="score-row">${leftLogo?`<img class="score-crest" src="${leftLogo}" alt="">`:''}<div class="num score" style="margin:0">${leftScore} : ${rightScore}</div>${rightLogo?`<img class="score-crest" src="${rightLogo}" alt="">`:''}</div>
     <div class="rqrow">
