@@ -359,7 +359,7 @@ label{font-size:12px; color:var(--ink-dim); display:block; margin-bottom:5px}
 .tgstrip .tgcrest{width:22px; height:22px; object-fit:contain; flex:0 0 auto}
 .tgstrip .tgvs .vs{font-size:11px; color:var(--ink-faint)}
 .tgstrip .rq{color:var(--turf); font-weight:600}
-.tgstrip .ttl{font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:.03em; color:var(--gold)}
+.tgstrip .ttl{font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:.03em; color:var(--ink); padding:2px 9px; border:1px solid rgba(255,255,255,.28); border-radius:99px; font-size:11px; line-height:1.3}
 .ti-loading{padding:80px 0; text-align:center; color:var(--ink-dim); font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:600; letter-spacing:.02em}
 .ti-error{max-width:600px; margin:70px auto 0; padding:26px 28px 24px; border:1px solid var(--line); border-radius:14px; background:var(--panel-2); text-align:center}
 .ti-error-t{font-family:'Rajdhani',sans-serif; font-weight:700; font-size:22px; letter-spacing:.02em; color:var(--ink)}
@@ -5103,7 +5103,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v170';
+const SCAN_BUILD = 'v171';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
