@@ -440,6 +440,8 @@ table.hof td.pg{color:var(--ink-dim);font-size:10.5px;font-variant-numeric:tabul
 table.hof td.pct{color:var(--ink-faint);font-size:10.5px;font-variant-numeric:tabular-nums}
 table.hof tr.total td{background:var(--panel-2);font-weight:700;border-bottom:none}
 table.hof .pname{display:flex;align-items:center;gap:8px;font-weight:600}
+table.hof .rk{display:inline-block; min-width:22px; text-align:right; margin-right:2px; color:var(--ink-faint); font-family:'Rajdhani',sans-serif; font-weight:700; font-size:13px; font-variant-numeric:tabular-nums}
+table.hof .rk1{color:var(--gold)}table.hof .rk2{color:#C9D3DC}table.hof .rk3{color:#D99A6C}
 table.hof .pname img{width:16px;height:16px;object-fit:contain;opacity:.9}
 /* ---- Highscores: Top 10/All switch + record tables (Hall of Fame colours) ---- */
 .hs-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -5103,7 +5105,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v171';
+const SCAN_BUILD = 'v172';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
@@ -7091,10 +7093,10 @@ function renderHof(){
           ${hofSortTh('Avg','avg')}
         </tr></thead>
         <tbody>
-          ${rows.map(r=>{
+          ${rows.map((r,ri)=>{
             const t = r.teamId ? teamById(r.teamId) : null;
             return `<tr>
-              <td><span class="pname">${t&&t.logo?`<img src="${esc(t.logo)}" alt="">`:''}${esc(r.name)}</span></td>
+              <td><span class="pname"><span class="rk rk${ri<3?ri+1:''}">${ri+1}</span>${t&&t.logo?`<img src="${esc(t.logo)}" alt="">`:''}${esc(r.name)}</span></td>
               <td class="right c-apps">${r.apps}</td>
               ${statCells(r)}
               <td class="right ${r.avg!=null?'c-avg':'pg'}">${r.avg!=null?r.avg.toFixed(1):'—'}</td>
