@@ -440,8 +440,8 @@ table.hof td.pg{color:var(--ink-dim);font-size:10.5px;font-variant-numeric:tabul
 table.hof td.pct{color:var(--ink-faint);font-size:10.5px;font-variant-numeric:tabular-nums}
 table.hof tr.total td{background:var(--panel-2);font-weight:700;border-bottom:none}
 table.hof .pname{display:flex;align-items:center;gap:8px;font-weight:600}
-table.hof .rk{display:inline-block; min-width:22px; text-align:right; margin-right:2px; color:var(--ink-faint); font-family:'Rajdhani',sans-serif; font-weight:700; font-size:13px; font-variant-numeric:tabular-nums}
-table.hof .rk1{color:var(--gold)}table.hof .rk2{color:#C9D3DC}table.hof .rk3{color:#D99A6C}
+table.hof .rk,table.hs .rk{display:inline-block; min-width:22px; text-align:right; margin-right:2px; color:var(--ink-faint); font-family:'Rajdhani',sans-serif; font-weight:700; font-size:13px; font-variant-numeric:tabular-nums}
+table.hof .rk1,table.hs .rk1{color:var(--gold)}table.hof .rk2,table.hs .rk2{color:#C9D3DC}table.hof .rk3,table.hs .rk3{color:#D99A6C}
 table.hof .pname img{width:16px;height:16px;object-fit:contain;opacity:.9}
 /* ---- Highscores: Top 10/All switch + record tables (Hall of Fame colours) ---- */
 .hs-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -5105,7 +5105,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v172';
+const SCAN_BUILD = 'v173';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
@@ -7276,8 +7276,8 @@ function renderHighscores(){
   const scopeTxt = sel.length===all.length ? 'all teams' : (sel.length ? sel.map(t=>t.name).join(' + ') : 'none');
   const teamOf = {};
   teams.forEach(t=>(t.playerIds||[]).forEach(pid=>{ if(teamOf[pid]===undefined) teamOf[pid]=t.id; }));
-  const pname = r=>{ const t = r.teamId ? teamById(r.teamId) : null;
-    return `<td><span class="pname">${t&&t.logo?`<img src="${esc(t.logo)}" alt=\"\">`:''}${esc(r.name)}</span></td>`; };
+  const pname = (r,i)=>{ const t = r.teamId ? teamById(r.teamId) : null;
+    return `<td><span class="pname"><span class="rk rk${i<3?i+1:''}">${i+1}</span>${t&&t.logo?`<img src="${esc(t.logo)}" alt=\"\">`:''}${esc(r.name)}</span></td>`; };
   const mkRows = (recs, key, dir)=> recs.map(r=>({ ...r, teamId:teamOf[r.id]||'' }))
     .sort((a,b)=> key==='name'
       ? dir*a.name.localeCompare(b.name)
@@ -7309,9 +7309,9 @@ function renderHighscores(){
         ${hsSortTh('Max MoM','mom',hsSKey,hsSDir,'s')}<th class="sub">in Season's</th>
         ${hsSortTh('Max Rating','avg',hsSKey,hsSDir,'s')}<th class="sub">in Season's</th>
       </tr></thead>
-      <tbody>${sRows.length ? sRows.map(r=>`
+      <tbody>${sRows.length ? sRows.map((r,i)=>`
         <tr>
-          ${pname(r)}
+          ${pname(r,i)}
           <td class="right c-pts">${r.pts[0]}</td><td class="seasons">${hsSeasonChips(r.pts[1])}</td>
           <td class="right c-g">${r.goals[0]}</td><td class="seasons">${hsSeasonChips(r.goals[1])}</td>
           <td class="right c-a">${r.assists[0]}</td><td class="seasons">${hsSeasonChips(r.assists[1])}</td>
@@ -7328,9 +7328,9 @@ function renderHighscores(){
         ${hsSortTh('Max Assists','assists',hsGKey,hsGDir,'g')}<th class="sub">in Game's</th>
         ${hsSortTh('Max Rating','rating',hsGKey,hsGDir,'g')}<th class="sub">in Game's</th>
       </tr></thead>
-      <tbody>${gRows.length ? gRows.map(r=>`
+      <tbody>${gRows.length ? gRows.map((r,i)=>`
         <tr>
-          ${pname(r)}
+          ${pname(r,i)}
           <td class="right c-pts">${r.pts[0]}</td><td class="seasons">${r.pts[0]>0 ? hsGameChip(r.pts[1]) : ''}</td>
           <td class="right c-g">${r.goals[0]}</td><td class="seasons">${r.goals[0]>0 ? hsGameChip(r.goals[1]) : ''}</td>
           <td class="right c-a">${r.assists[0]}</td><td class="seasons">${r.assists[0]>0 ? hsGameChip(r.assists[1]) : ''}</td>
