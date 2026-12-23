@@ -443,6 +443,43 @@ table.hof .pname{display:flex;align-items:center;gap:8px;font-weight:600}
 table.hof .rk,table.hs .rk{display:inline-block; min-width:22px; text-align:right; margin-right:2px; color:var(--ink-faint); font-family:'Rajdhani',sans-serif; font-weight:700; font-size:13px; font-variant-numeric:tabular-nums}
 table.hof .rk1,table.hs .rk1{color:var(--gold)}table.hof .rk2,table.hs .rk2{color:#C9D3DC}table.hof .rk3,table.hs .rk3{color:#D99A6C}
 table.hof .pname img{width:16px;height:16px;object-fit:contain;opacity:.9}
+/* ---- Dream XI: best player per position on a tilted pitch (v174) ---- */
+.dx-ctl{display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; margin:0 0 4px}
+.dx-grp{display:flex; align-items:center; gap:8px}
+.dx-lbl{font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); font-weight:600}
+.dx-seg{display:inline-flex; background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px; padding:2px}
+.dx-seg button{border:0; background:transparent; color:var(--ink-dim); font:600 12px 'IBM Plex Sans',sans-serif; padding:6px 12px; border-radius:8px; cursor:pointer}
+.dx-seg button.on{background:var(--turf); color:#04110a}
+.dx-seg button small{opacity:.65; font-weight:500; margin-left:4px; font-size:10.5px}
+.dx-seg button.dis{opacity:.35; pointer-events:none}
+.dx-fit{position:relative; width:100%; overflow:hidden}
+.dx-stage{position:absolute; left:0; top:0; width:900px; height:630px; transform-origin:0 0; perspective:2400px; perspective-origin:50% 35%}
+.dx-plane{position:absolute; left:100px; top:-160px; width:700px; height:900px; transform-style:preserve-3d; transform-origin:50% 50%; transform:rotateX(54deg)}
+.dx-plane svg{position:absolute; inset:0; width:100%; height:100%; filter:drop-shadow(0 0 30px rgba(60,255,154,.12))}
+.dx-anc{position:absolute; width:0; height:0; transform-style:preserve-3d}
+.dx-sh{position:absolute; left:-70px; top:-26px; width:140px; height:52px; border-radius:50%; background:radial-gradient(ellipse at center,rgba(0,0,0,.62) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,0) 72%); transform:translateZ(.5px)}
+.dx-up{position:absolute; left:-48px; bottom:0; width:96px; transform-origin:50% 100%; transform:rotateX(-54deg); transform-style:preserve-3d}
+.dx-fc{width:96px; border-radius:12px; padding:7px 8px 8px; background:linear-gradient(160deg,rgba(24,34,44,.97),rgba(8,12,17,.97)); border:1px solid color-mix(in srgb,var(--bc) 60%,transparent); box-shadow:0 0 0 1px rgba(0,0,0,.6),0 3px 0 color-mix(in srgb,var(--bc) 35%,#000),0 10px 16px rgba(0,0,0,.5),0 0 16px color-mix(in srgb,var(--bc) 24%,transparent); text-align:center; cursor:default}
+.dx-top{display:flex; justify-content:space-between; align-items:center; font:700 9.5px 'IBM Plex Sans',sans-serif; letter-spacing:.08em; color:var(--ink-faint)}
+.dx-top img{width:16px; height:16px; object-fit:contain}
+.dx-big{font:700 27px 'Rajdhani',sans-serif; line-height:1.05; color:var(--bc); margin:2px 0 1px}
+.dx-n{font:700 11.5px 'IBM Plex Sans',sans-serif; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px}
+.dx-g{font-size:9.5px; color:var(--ink-faint)}
+.dx-sub{font-size:9.5px; color:var(--ink-faint); margin-top:1px; font-variant-numeric:tabular-nums}.dx-sub b{color:#c9d4dd; font-weight:600}
+.dx-two{display:flex; align-items:flex-end; justify-content:center; gap:7px; margin:2px 0 1px}
+.dx-two .a{font:700 25px 'Rajdhani',sans-serif; line-height:1.05; color:var(--bc)}
+.dx-two .b{font:600 13px 'Rajdhani',sans-serif; color:#8396a6; line-height:1.5; padding-left:7px; border-left:1px solid rgba(255,255,255,.14)}
+.dx-labs{display:flex; justify-content:center; gap:7px; font:600 7.5px 'IBM Plex Sans',sans-serif; letter-spacing:.08em; color:var(--ink-faint); text-transform:uppercase}
+.dx-foot{margin:6px -8px -8px; padding:4px 6px; border-radius:0 0 11px 11px; background:color-mix(in srgb,var(--bc) 14%,rgba(0,0,0,.35)); border-top:1px solid color-mix(in srgb,var(--bc) 25%,transparent); font-size:9.5px; color:#c9d4dd; font-variant-numeric:tabular-nums}.dx-foot b{color:var(--bc)}
+.dx-fc.dx-none{background:rgba(10,16,22,.55); border:1px dashed rgba(255,255,255,.28); box-shadow:0 8px 14px rgba(0,0,0,.3)}.dx-fc.dx-none .dx-big{color:rgba(255,255,255,.3)}
+.dx-bottom{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:2px}
+.dx-note{font-size:11px; color:var(--ink-faint)}
+.dx-lay{display:flex; align-items:center; gap:6px}.dx-lay .dx-lbl{font-size:8.5px}
+.dx-lay .dx-seg button{font-size:10.5px; padding:3px 8px}
+.dx-tip{position:fixed; z-index:600; background:rgba(10,15,21,.97); border:1px solid var(--line); border-radius:12px; padding:10px 12px; min-width:200px; box-shadow:0 14px 34px rgba(0,0,0,.6); pointer-events:none; opacity:0; transition:opacity .12s}
+.dx-tip.on{opacity:1}.dx-tip h4{margin:0 0 6px; font:700 10px 'IBM Plex Sans',sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint)}
+.dx-tip .r{display:flex; align-items:center; gap:7px; font-size:12px; padding:3px 0}.dx-tip .r i{font-style:normal; width:14px; color:var(--ink-faint); font-weight:700}
+.dx-tip .r img{width:14px; height:14px; object-fit:contain}.dx-tip .r .v{margin-left:auto; font-weight:700; padding-left:14px}.dx-tip .r .g{color:var(--ink-faint); font-size:10.5px}
 /* ---- Highscores: Top 10/All switch + record tables (Hall of Fame colours) ---- */
 .hs-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hs-head .section-title{flex:1;min-width:0}
@@ -1457,6 +1494,7 @@ tr.ti-excluded td.ti-sc{text-decoration:line-through;text-decoration-color:#ffff
     <button class="navbtn" data-tab="highscores"><span class="ic">★</span> Highscores</button>
     <button class="navbtn" data-tab="trophy"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span> Trophy Room</button>
     <button class="navbtn" data-tab="worldmap"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></svg></span> World Map</button>
+    <button class="navbtn" data-tab="dream"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/><circle cx="12" cy="12" r="2.5"/><path d="M9 4v3h6V4M9 20v-3h6v3"/></svg></span> Dream XI</button>
     <button class="navbtn" data-tab="monthly"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3"/></svg></span> Monthly</button>
     <button class="navbtn" data-tab="titles"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span> FIFA History</button>
     <button class="navbtn" data-tab="matrix"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span> Club Matrix</button>
@@ -1482,6 +1520,7 @@ tr.ti-excluded td.ti-sc{text-decoration:line-through;text-decoration-color:#ffff
     <button data-tab="highscores"><span class="ic">★</span>High</button>
     <button data-tab="trophy"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>Trophy</button>
     <button data-tab="worldmap"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></svg></span>Map</button>
+    <button data-tab="dream"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/><circle cx="12" cy="12" r="2.5"/><path d="M9 4v3h6V4M9 20v-3h6v3"/></svg></span>Dream XI</button>
     <button data-tab="monthly"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3"/></svg></span>Monthly</button>
     <button data-tab="titles"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>FIFA</button>
     <button data-tab="matrix"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>Matrix</button>
@@ -2314,7 +2353,7 @@ async function dbDelete(collection, id){
 const SHEET_SORT_KEYS = ['apps','goals','assists','points','motm','avg'];
 let userSettings = { bestDivs:[1,2,3,4,5], worstDivs:[1,2,3,4,5], winStreakDivs:[1,2,3,4,5], titleStreakDivs:[1,2,3,4,5], dashVerAll:{}, dashVerOff:{}, trophyAll:false, dashRows:{}, sheetSortKey:'points', sheetSortDir:-1, hofTeams:null, hofSortKey:'pts', hofSortDir:-1,
   hsTeams:null, hsSKey:'pts', hsSDir:-1, hsGKey:'pts', hsGDir:-1, hsTopS:true, hsTopG:true,
-  cmTitle:'all', cmMetric:'games', cmCols:'top10' };
+  cmTitle:'all', cmMetric:'games', cmCols:'top10', dxF:'F1', dxM:'avg', dxC:'pg', dxL:'C' };
 let settingsSaveTimer = null;
 let settingsWarned = false;
 function settingsUid(){
@@ -2374,6 +2413,7 @@ function applySettings(){
   else if(currentTab==='history') render();
   else if(currentTab==='hof') render();
   else if(currentTab==='highscores') render();
+  else if(currentTab==='dream') render();
   else if(currentTab==='matrix' && matrixPage){ matrixPage.destroy(); matrixPage = null; render(); }   /* settings arrived after the page mounted: rebuild with the saved selection */
 }
 async function loadUserSettings(){
@@ -2405,7 +2445,11 @@ async function loadUserSettings(){
       hsTopG: d ? d.hsTopG!==false : true,
       cmTitle: d && typeof d.cmTitle==='string' && d.cmTitle.length<=20 ? d.cmTitle : 'all',
       cmMetric: d && ['games','win','gd','share'].includes(d.cmMetric) ? d.cmMetric : 'games',
-      cmCols: d && d.cmCols==='all' ? 'all' : 'top10'
+      cmCols: d && d.cmCols==='all' ? 'all' : 'top10',
+      dxF: d && ['F1','F2','F3'].includes(d.dxF) ? d.dxF : 'F1',
+      dxM: d && ['avg','goals','assists','pts','mom'].includes(d.dxM) ? d.dxM : 'avg',
+      dxC: d && d.dxC==='total' ? 'total' : 'pg',
+      dxL: d && ['A','B','C'].includes(d.dxL) ? d.dxL : 'C'
     };
     settingsWarned = false;
     applySettings();
@@ -2448,6 +2492,7 @@ function saveUserSettings(){
         cmTitle: userSettings.cmTitle,
         cmMetric: userSettings.cmMetric,
         cmCols: userSettings.cmCols,
+        dxF: userSettings.dxF, dxM: userSettings.dxM, dxC: userSettings.dxC, dxL: userSettings.dxL,
         updatedAt: Date.now()
       });
       settingsWarned = false;
@@ -3212,7 +3257,7 @@ function wireMonthlyHandlers(){
   }));
 }
 
-const TABS = ['dashboard','log','squad','settings','history','hof','highscores','trophy','worldmap','titles','matrix','monthly'];
+const TABS = ['dashboard','log','squad','settings','history','hof','highscores','trophy','worldmap','dream','titles','matrix','monthly'];
 function setTab(t, fromHash){
   if(t!==currentTab){ dashSeasonSel = null; }
   if(currentTab==='log' && t!=='log'){
@@ -3290,6 +3335,7 @@ function render(){
   else if(currentTab==='hof') main.innerHTML = renderHof();
   else if(currentTab==='highscores') main.innerHTML = renderHighscores();
   else if(currentTab==='trophy') main.innerHTML = renderTrophy();
+  else if(currentTab==='dream') main.innerHTML = renderDream();
   else if(currentTab==='monthly') main.innerHTML = renderMonthly();
   else if(currentTab==='worldmap'){
     /* Map already open? Keep the live view — wireWorldMap() (below) refreshes it
@@ -5105,7 +5151,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v173';
+const SCAN_BUILD = 'v174';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
@@ -7766,6 +7812,135 @@ function wireHistoryHandlers(){
   }));
 }
 
+/* ============================= DREAM XI ============================= */
+/* The best player at every position on a tilted pitch. Built only from live games that have
+   positions logged (the legacy archive has none). A game's formation comes from the positions
+   logged in it: F1 4-1-2-3 (CDM / LCM / RCM), F2 4-2-3-1 (LDM / RDM / CAM + wingers),
+   F3 4-2-3-1 with LM / RM. Per position the games of each player are summed; a spot stays empty
+   when nobody qualifies (needs a goal / assist / MoM > 0, and at least 3 games for totals or
+   10 games for per-game and rating). Read-only: never writes game data. */
+const DX_FM = {
+  F1:{name:'4-1-2-3',pos:{ST:[.5,.11],LW:[.15,.27],RW:[.85,.27],LCM:[.3,.43],RCM:[.7,.43],CDM:[.5,.6],LB:[.1,.77],LCB:[.36,.79],RCB:[.64,.79],RB:[.9,.77],GK:[.5,.96]}},
+  F2:{name:'4-2-3-1',pos:{ST:[.5,.11],LW:[.15,.29],RW:[.85,.29],CAM:[.5,.33],LDM:[.32,.53],RDM:[.68,.53],LB:[.1,.77],LCB:[.36,.79],RCB:[.64,.79],RB:[.9,.77],GK:[.5,.96]}},
+  F3:{name:'4-2-3-1 LM/RM',pos:{ST:[.5,.11],LM:[.13,.31],RM:[.87,.31],CAM:[.5,.33],LDM:[.32,.53],RDM:[.68,.53],LB:[.1,.77],LCB:[.36,.79],RCB:[.64,.79],RB:[.9,.77],GK:[.5,.96]}}
+};
+const DX_MET = {avg:['Avg rating','#3CFF9A'],goals:['Goals','#FF5C72'],assists:['Assists','#5BA4FF'],pts:['Scorer pts','#F0C464'],mom:['MoM','#FFFFFF']};
+const DX_LAY = {A:'A',B:'B',C:'C'};
+function dxFormationOf(posList){
+  const s = new Set(posList);
+  if(s.has('LCM')||s.has('RCM')||s.has('CDM')) return 'F1';
+  if(s.has('LM')||s.has('RM')) return 'F3';
+  if(s.has('LDM')||s.has('RDM')||s.has('CAM')) return 'F2';
+  return null;
+}
+function dxBuild(){
+  const out = { F1:{}, F2:{}, F3:{} }, counts = { F1:0, F2:0, F3:0 };
+  games.forEach(g=>{
+    const ps = (g.playerStats||[]).map(p=>({ p, pos:String(p.position||'').trim().toUpperCase() })).filter(x=>x.pos && x.pos!=='SUB');
+    const f = dxFormationOf(ps.map(x=>x.pos));
+    if(!f) return;
+    counts[f]++;
+    ps.forEach(({p,pos})=>{
+      if(!DX_FM[f].pos[pos] || !p.playerId) return;
+      const slot = out[f][pos] || (out[f][pos] = {});
+      const a = slot[p.playerId] || (slot[p.playerId] = { id:p.playerId, g:0, goals:0, assists:0, mom:0, rs:0, rn:0, t:{} });
+      a.g++; a.goals += Number(p.goals)||0; a.assists += Number(p.assists)||0;
+      if(g.motmPlayerId && g.motmPlayerId===p.playerId) a.mom++;
+      const r = parseFloat(p.rating); if(r>0){ a.rs += r; a.rn++; }
+      a.t[g.teamId] = (a.t[g.teamId]||0) + 1;
+    });
+  });
+  return { out, counts };
+}
+function dxMode(){ return userSettings.dxM==='avg' ? 'pg' : userSettings.dxC; }
+function dxRanked(data, pos){
+  const m = userSettings.dxM, mode = dxMode(), minG = (m==='avg'||mode==='pg') ? 10 : 3;
+  const slot = (data.out[userSettings.dxF]||{})[pos] || {};
+  const rows = Object.values(slot).map(a=>{
+    const tid = Object.keys(a.t).sort((x,y)=>a.t[y]-a.t[x])[0];
+    return { id:a.id, name:playerName(a.id), g:a.g, goals:a.goals, assists:a.assists, pts:a.goals+a.assists, mom:a.mom, avg:a.rn?a.rs/a.rn:0, t:tid };
+  });
+  const val = p => m==='avg' ? p.avg : (mode==='pg' ? p[m]/p.g : p[m]);
+  return rows.filter(p=>p.g>=minG && (m==='avg' ? p.avg>0 : p[m]>0)).sort((a,b)=>val(b)-val(a)||b.g-a.g);
+}
+function dxFv(p){ const m=userSettings.dxM; return m==='avg' ? p.avg.toFixed(1) : (dxMode()==='pg' ? (p[m]/p.g).toFixed(2) : String(p[m])); }
+function dxOv(p){ const m=userSettings.dxM; return dxMode()==='pg' ? String(p[m]) : (p[m]/p.g).toFixed(2); }
+function dxOl(){ return dxMode()==='pg' ? 'total' : 'p.G.'; }
+function dxCrest(p){ const t = p && p.t ? teamById(p.t) : null; return t && t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''; }
+function dxCard(w, pos){
+  const m = userSettings.dxM, ly = userSettings.dxL;
+  const top = `<div class="dx-top"><span>${pos}</span>${dxCrest(w)}</div>`;
+  if(!w) return `<div class="dx-fc dx-none">${top}<div class="dx-big">\u2014</div><div class="dx-n">empty</div><div class="dx-g">\u2014</div></div>`;
+  const big = dxFv(w), games = w.g+' games', nm = `<div class="dx-n">${esc(w.name)}</div>`;
+  if(ly==='A') return `<div class="dx-fc">${top}<div class="dx-big">${big}</div>${nm}${m==='avg'?'':`<div class="dx-sub"><b>${dxOv(w)}</b> ${dxOl()}</div>`}<div class="dx-g">${games}</div></div>`;
+  if(ly==='B') return m==='avg'
+    ? `<div class="dx-fc">${top}<div class="dx-two"><span class="a">${big}</span></div><div class="dx-labs"><span>avg</span></div>${nm}<div class="dx-g">${games}</div></div>`
+    : `<div class="dx-fc">${top}<div class="dx-two"><span class="a">${big}</span><span class="b">${dxOv(w)}</span></div><div class="dx-labs"><span>${dxMode()==='pg'?'p.G.':'total'}</span><span>${dxOl()}</span></div>${nm}<div class="dx-g">${games}</div></div>`;
+  return `<div class="dx-fc">${top}<div class="dx-big">${big}</div>${nm}<div class="dx-foot">${m==='avg' ? `<b>${w.g}</b> games` : `<b>${dxOv(w)}</b> ${dxOl()} \u00b7 ${w.g} g`}</div></div>`;
+}
+function dxPitchSvg(){
+  let s=''; for(let i=0;i<10;i++) s += `<rect x="0" y="${i*90}" width="700" height="90" fill="${i%2?'#1a6b3e':'#1e7745'}"/>`;
+  return `<svg viewBox="0 0 700 900"><clipPath id="dxcp"><rect x="0" y="0" width="700" height="900" rx="22"/></clipPath><g clip-path="url(#dxcp)">${s}</g><g fill="none" stroke="rgba(255,255,255,.4)" stroke-width="3"><rect x="1.5" y="1.5" width="697" height="897" rx="22"/><line x1="0" y1="450" x2="700" y2="450"/><circle cx="350" cy="450" r="85"/><rect x="150" y="0" width="400" height="150"/><rect x="250" y="0" width="200" height="56"/><rect x="150" y="750" width="400" height="150"/><rect x="250" y="844" width="200" height="56"/></g></svg>`;
+}
+function renderDream(){
+  const data = dxBuild(), s = userSettings, m = s.dxM, mode = dxMode();
+  const head = `<div class="pagehead"><div><h1>Dream XI</h1></div></div>`;
+  if(!data.counts.F1 && !data.counts.F2 && !data.counts.F3)
+    return head + `<div class="card empty" style="padding:30px;text-align:center">No games with positions logged yet \u2014 add the player positions when you log a match and the best player for each spot appears here.</div>`;
+  const fseg = Object.keys(DX_FM).map(k=>`<button type="button" class="${k===s.dxF?'on':''}" data-dx-f="${k}">${DX_FM[k].name}<small>${data.counts[k]}</small></button>`).join('');
+  const mseg = Object.keys(DX_MET).map(k=>`<button type="button" class="${k===m?'on':''}" data-dx-m="${k}">${DX_MET[k][0]}</button>`).join('');
+  const cseg = [['pg','Per game'],['total','Total']].map(([k,l])=>`<button type="button" class="${m!=='avg'&&k===s.dxC?'on':''} ${m==='avg'?'dis':''}" data-dx-c="${k}">${l}</button>`).join('');
+  const lseg = Object.keys(DX_LAY).map(k=>`<button type="button" class="${k===s.dxL?'on':''}" data-dx-l="${k}">${k}</button>`).join('');
+  const P = DX_FM[s.dxF].pos;
+  let h = dxPitchSvg();
+  for(const pos in P){
+    const [x,y] = P[pos], w = dxRanked(data,pos)[0];
+    h += `<div class="dx-anc" data-dx-pos="${pos}" style="left:${x*700}px;top:${y*900}px;--bc:${DX_MET[m][1]}"><div class="dx-sh"></div><div class="dx-up">${dxCard(w,pos)}</div></div>`;
+  }
+  const minTxt = (m==='avg'||mode==='pg') ? 'at least 10 games at the position' : 'at least 3 games at the position';
+  const note = `Needs ${minTxt}; a spot stays empty if nobody qualifies.${m==='avg'?' Rating is always per game.':''}`;
+  return head + `<div class="card" style="padding:18px 20px 12px">
+    <div class="dx-ctl">
+      <div class="dx-grp"><span class="dx-lbl">Formation</span><div class="dx-seg">${fseg}</div></div>
+      <div class="dx-grp"><span class="dx-lbl">Best by</span><div class="dx-seg">${mseg}</div></div>
+      <div class="dx-grp"><span class="dx-lbl">Count</span><div class="dx-seg">${cseg}</div></div>
+    </div>
+    <div class="dx-fit" id="dx-fit"><div class="dx-stage" id="dx-stage"><div class="dx-plane">${h}</div></div></div>
+    <div class="dx-bottom"><span class="dx-note">${note}</span><div class="dx-lay"><span class="dx-lbl">Card layout</span><div class="dx-seg">${lseg}</div></div></div>
+  </div>`;
+}
+function dxFit(){
+  const fit = document.getElementById('dx-fit'), st = document.getElementById('dx-stage');
+  if(!fit || !st) return;
+  const k = fit.clientWidth / 900;
+  st.style.transform = `scale(${k})`;
+  fit.style.height = (630*k)+'px';
+}
+window.addEventListener('resize', dxFit);
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-dx-f],[data-dx-m],[data-dx-c],[data-dx-l]');
+  if(!b) return;
+  if(b.dataset.dxF) userSettings.dxF = b.dataset.dxF;
+  if(b.dataset.dxM) userSettings.dxM = b.dataset.dxM;
+  if(b.dataset.dxC) userSettings.dxC = b.dataset.dxC;
+  if(b.dataset.dxL) userSettings.dxL = b.dataset.dxL;
+  render();
+  saveUserSettings();
+});
+function dxTip(){ let t = document.getElementById('dx-tip'); if(!t){ t = document.createElement('div'); t.id='dx-tip'; t.className='dx-tip'; document.body.appendChild(t); } return t; }
+document.addEventListener('mouseover', e=>{
+  const tip = document.getElementById('dx-tip');
+  const a = e.target.closest ? e.target.closest('.dx-anc') : null;
+  if(!a){ if(tip) tip.classList.remove('on'); return; }
+  const m = userSettings.dxM, pos = a.dataset.dxPos, R = dxRanked(dxBuild(), pos).slice(0,3), t = dxTip();
+  t.innerHTML = `<h4>Top ${pos} \u00b7 ${DX_MET[m][0].toLowerCase()}${m==='avg'?'':(dxMode()==='pg'?' per game':' total')}</h4>` +
+    (R.length ? R.map((p,i)=>`<div class="r"><i>${i+1}</i>${dxCrest(p)}<span>${esc(p.name)}</span><span class="g">${p.g} g${m==='avg'?'':` \u00b7 ${dxOv(p)} ${dxOl()}`}</span><span class="v" style="color:${DX_MET[m][1]}">${dxFv(p)}</span></div>`).join('') : '<div class="r" style="color:var(--ink-faint)">Nobody qualifies</div>');
+  const r = a.querySelector('.dx-fc').getBoundingClientRect();
+  let l = r.right + 10; if(l + 270 > innerWidth) l = r.left - 280;
+  t.style.left = l+'px'; t.style.top = Math.max(8, r.top)+'px'; t.classList.add('on');
+});
+window.addEventListener('scroll', ()=>{ const t=document.getElementById('dx-tip'); if(t) t.classList.remove('on'); }, true);
+
 /* ============================= DISPATCH ============================= */
 function wireTabHandlers(){
   if(currentTab==='dashboard') wireDashboardHandlers();
@@ -7774,6 +7949,7 @@ function wireTabHandlers(){
   if(currentTab==='settings') wireSettingsHandlers();
   if(currentTab==='history') wireHistoryHandlers();
   if(currentTab==='monthly') wireMonthlyHandlers();
+  if(currentTab==='dream') dxFit();
   if(currentTab==='worldmap') wireWorldMap();
 }
 
