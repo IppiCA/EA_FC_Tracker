@@ -5151,7 +5151,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v174';
+const SCAN_BUILD = 'v175';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
@@ -7861,7 +7861,11 @@ function dxRanked(data, pos){
     return { id:a.id, name:playerName(a.id), g:a.g, goals:a.goals, assists:a.assists, pts:a.goals+a.assists, mom:a.mom, avg:a.rn?a.rs/a.rn:0, t:tid };
   });
   const val = p => m==='avg' ? p.avg : (mode==='pg' ? p[m]/p.g : p[m]);
-  return rows.filter(p=>p.g>=minG && (m==='avg' ? p.avg>0 : p[m]>0)).sort((a,b)=>val(b)-val(a)||b.g-a.g);
+  /* Ties are decided on the number as SHOWN on the card (rating 1 decimal, per game 2 decimals):
+     equal shown value -> the player with more games at that position ranks higher (v175);
+     the exact value only breaks a tie in games too. */
+  const dec = m==='avg' ? 1 : (mode==='pg' ? 2 : 0), shown = p => Number(val(p).toFixed(dec));
+  return rows.filter(p=>p.g>=minG && (m==='avg' ? p.avg>0 : p[m]>0)).sort((a,b)=>shown(b)-shown(a)||b.g-a.g||val(b)-val(a));
 }
 function dxFv(p){ const m=userSettings.dxM; return m==='avg' ? p.avg.toFixed(1) : (dxMode()==='pg' ? (p[m]/p.g).toFixed(2) : String(p[m])); }
 function dxOv(p){ const m=userSettings.dxM; return dxMode()==='pg' ? String(p[m]) : (p[m]/p.g).toFixed(2); }
