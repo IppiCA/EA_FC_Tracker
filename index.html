@@ -2448,7 +2448,7 @@ async function loadUserSettings(){
       cmCols: d && d.cmCols==='all' ? 'all' : 'top10',
       dxF: d && ['F1','F2','F3'].includes(d.dxF) ? d.dxF : 'F1',
       dxM: d && ['avg','goals','assists','pts','mom'].includes(d.dxM) ? d.dxM : 'avg',
-      dxC: d && d.dxC==='total' ? 'total' : 'pg',
+      dxC: d && ['total','season'].includes(d.dxC) ? d.dxC : 'pg',
       dxL: d && ['A','B','C'].includes(d.dxL) ? d.dxL : 'C'
     };
     settingsWarned = false;
@@ -5151,7 +5151,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v177';
+const SCAN_BUILD = 'v178';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
@@ -7843,31 +7843,43 @@ function dxBuild(){
     ps.forEach(({p,pos})=>{
       if(!DX_FM[f].pos[pos] || !p.playerId) return;
       const slot = out[f][pos] || (out[f][pos] = {});
-      const a = slot[p.playerId] || (slot[p.playerId] = { id:p.playerId, g:0, goals:0, assists:0, mom:0, rs:0, rn:0, t:{} });
-      a.g++; a.goals += Number(p.goals)||0; a.assists += Number(p.assists)||0;
-      if(g.motmPlayerId && g.motmPlayerId===p.playerId) a.mom++;
-      const r = parseFloat(p.rating); if(r>0){ a.rs += r; a.rn++; }
+      const a = slot[p.playerId] || (slot[p.playerId] = { id:p.playerId, g:0, goals:0, assists:0, mom:0, rs:0, rn:0, t:{}, s:{} });
+      const ss = a.s[g.seasonId] || (a.s[g.seasonId] = { g:0, goals:0, assists:0, mom:0, rs:0, rn:0 });
+      const gl = Number(p.goals)||0, as = Number(p.assists)||0, isM = !!(g.motmPlayerId && g.motmPlayerId===p.playerId), r = parseFloat(p.rating);
+      a.g++; a.goals += gl; a.assists += as; if(isM) a.mom++; if(r>0){ a.rs += r; a.rn++; }
+      ss.g++; ss.goals += gl; ss.assists += as; if(isM) ss.mom++; if(r>0){ ss.rs += r; ss.rn++; }
       a.t[g.teamId] = (a.t[g.teamId]||0) + 1;
     });
   });
   return { out, counts };
 }
-function dxMode(){ return userSettings.dxM==='avg' ? 'pg' : userSettings.dxC; }
+function dxMode(){ const c = userSettings.dxC; return userSettings.dxM==='avg' ? (c==='season' ? 'season' : 'pg') : c; }
+function dxSeasonLabel(id){ const s = seasonById(id); return s ? 'S'+s.number : 'S?'; }
 function dxRanked(data, pos){
-  const m = userSettings.dxM, mode = dxMode(), minG = (m==='avg'||mode==='pg') ? 5 : 3;
+  const m = userSettings.dxM, mode = dxMode(), minG = mode==='season' ? (m==='avg' ? 5 : 3) : ((m==='avg'||mode==='pg') ? 5 : 3);
   const slot = (data.out[userSettings.dxF]||{})[pos] || {};
-  const rows = Object.values(slot).map(a=>{
-    const tid = Object.keys(a.t).sort((x,y)=>a.t[y]-a.t[x])[0];
-    return { id:a.id, name:playerName(a.id), g:a.g, goals:a.goals, assists:a.assists, pts:a.goals+a.assists, mom:a.mom, avg:a.rn?a.rs/a.rn:0, t:tid };
-  });
   const val = p => m==='avg' ? p.avg : (mode==='pg' ? p[m]/p.g : p[m]);
   /* Ties are decided on the number as SHOWN on the card (rating 1 decimal, per game 2 decimals):
-     equal shown value -> the player with more games at that position ranks higher (v175);
-     the exact value only breaks a tie in games too. */
+     equal shown value -> the player with more games ranks higher (v175); the exact value only breaks a tie in games too. */
   const dec = m==='avg' ? 1 : (mode==='pg' ? 2 : 0), shown = p => Number(val(p).toFixed(dec));
+  const better = (a,b) => !b || shown(a)>shown(b) || (shown(a)===shown(b) && (a.g>b.g || (a.g===b.g && val(a)>val(b))));
+  const rows = Object.values(slot).map(a=>{
+    const tid = Object.keys(a.t).sort((x,y)=>a.t[y]-a.t[x])[0];
+    const base = { id:a.id, name:playerName(a.id), g:a.g, goals:a.goals, assists:a.assists, pts:a.goals+a.assists, mom:a.mom, avg:a.rn?a.rs/a.rn:0, t:tid };
+    if(mode!=='season') return base;
+    /* "Per season": the player's single best season at this position (needs 3+ games in that season, 5+ for the rating). */
+    let best = null;
+    Object.keys(a.s).forEach(sid=>{
+      const x = a.s[sid]; if(x.g<minG) return;
+      const row = Object.assign({}, base, { g:x.g, goals:x.goals, assists:x.assists, pts:x.goals+x.assists, mom:x.mom, avg:x.rn?x.rs/x.rn:0, sn:dxSeasonLabel(sid) });
+      if((m==='avg' ? row.avg>0 : row[m]>0) && better(row,best)) best = row;
+    });
+    return best;
+  }).filter(Boolean);
   return rows.filter(p=>p.g>=minG && (m==='avg' ? p.avg>0 : p[m]>0)).sort((a,b)=>shown(b)-shown(a)||b.g-a.g||val(b)-val(a));
 }
 function dxFv(p){ const m=userSettings.dxM; return m==='avg' ? p.avg.toFixed(1) : (dxMode()==='pg' ? (p[m]/p.g).toFixed(2) : String(p[m])); }
+function dxSeason(){ return dxMode()==='season'; }
 function dxOv(p){ const m=userSettings.dxM; return dxMode()==='pg' ? String(p[m]) : (p[m]/p.g).toFixed(2); }
 function dxOl(){ return dxMode()==='pg' ? 'total' : 'p.G.'; }
 function dxCrest(p){ const t = p && p.t ? teamById(p.t) : null; return t && t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''; }
@@ -7876,11 +7888,13 @@ function dxCard(w, pos){
   const top = `<div class="dx-top"><span>${pos}</span>${dxCrest(w)}</div>`;
   if(!w) return `<div class="dx-fc dx-none">${top}<div class="dx-big">\u2014</div><div class="dx-n">empty</div><div class="dx-g">\u2014</div></div>`;
   const big = dxFv(w), games = w.g+' games', nm = `<div class="dx-n">${esc(w.name)}</div>`;
-  if(ly==='A') return `<div class="dx-fc">${top}<div class="dx-big">${big}</div>${nm}${m==='avg'?'':`<div class="dx-sub"><b>${dxOv(w)}</b> ${dxOl()}</div>`}<div class="dx-g">${games}</div></div>`;
-  if(ly==='B') return m==='avg'
+  if(ly==='A') return `<div class="dx-fc">${top}<div class="dx-big">${big}</div>${nm}${dxSeason()?`<div class="dx-sub"><b>${w.sn}</b> best season</div>`:(m==='avg'?'':`<div class="dx-sub"><b>${dxOv(w)}</b> ${dxOl()}</div>`)}<div class="dx-g">${games}</div></div>`;
+  if(ly==='B') return dxSeason()
+    ? `<div class="dx-fc">${top}<div class="dx-two"><span class="a">${big}</span><span class="b">${w.sn}</span></div><div class="dx-labs"><span>best</span><span>season</span></div>${nm}<div class="dx-g">${games}</div></div>`
+    : m==='avg'
     ? `<div class="dx-fc">${top}<div class="dx-two"><span class="a">${big}</span></div><div class="dx-labs"><span>avg</span></div>${nm}<div class="dx-g">${games}</div></div>`
     : `<div class="dx-fc">${top}<div class="dx-two"><span class="a">${big}</span><span class="b">${dxOv(w)}</span></div><div class="dx-labs"><span>${dxMode()==='pg'?'p.G.':'total'}</span><span>${dxOl()}</span></div>${nm}<div class="dx-g">${games}</div></div>`;
-  return `<div class="dx-fc">${top}<div class="dx-big">${big}</div>${nm}<div class="dx-foot">${m==='avg' ? `<b>${w.g}</b> games` : `<b>${dxOv(w)}</b> ${dxOl()} \u00b7 ${w.g} g`}</div></div>`;
+  return `<div class="dx-fc">${top}<div class="dx-big">${big}</div>${nm}<div class="dx-foot">${dxSeason() ? `<b>${w.sn}</b> \u00b7 ${w.g} g` : m==='avg' ? `<b>${w.g}</b> games` : `<b>${dxOv(w)}</b> ${dxOl()} \u00b7 ${w.g} g`}</div></div>`;
 }
 function dxPitchSvg(){
   let s=''; for(let i=0;i<10;i++) s += `<rect x="0" y="${i*90}" width="700" height="90" fill="${i%2?'#1a6b3e':'#1e7745'}"/>`;
@@ -7893,7 +7907,9 @@ function renderDream(){
     return head + `<div class="card empty" style="padding:30px;text-align:center">No games with positions logged yet \u2014 add the player positions when you log a match and the best player for each spot appears here.</div>`;
   const fseg = Object.keys(DX_FM).map(k=>`<button type="button" class="${k===s.dxF?'on':''}" data-dx-f="${k}">${DX_FM[k].name}<small>${data.counts[k]}</small></button>`).join('');
   const mseg = Object.keys(DX_MET).map(k=>`<button type="button" class="${k===m?'on':''}" data-dx-m="${k}">${DX_MET[k][0]}</button>`).join('');
-  const cseg = [['pg','Per game'],['total','Total']].map(([k,l])=>`<button type="button" class="${m!=='avg'&&k===s.dxC?'on':''} ${m==='avg'?'dis':''}" data-dx-c="${k}">${l}</button>`).join('');
+  const cseg = [['pg','Per game'],['total','Total'],['season','Per season']].map(([k,l])=>{
+    const on = m==='avg' ? (k==='season' ? s.dxC==='season' : (k==='pg' && s.dxC!=='season')) : k===s.dxC;
+    return `<button type="button" class="${on?'on':''} ${m==='avg'&&k==='total'?'dis':''}" data-dx-c="${k}">${l}</button>`; }).join('');
   const lseg = Object.keys(DX_LAY).map(k=>`<button type="button" class="${k===s.dxL?'on':''}" data-dx-l="${k}">${k}</button>`).join('');
   const P = DX_FM[s.dxF].pos;
   let h = dxPitchSvg();
@@ -7901,8 +7917,8 @@ function renderDream(){
     const [x,y] = P[pos], w = dxRanked(data,pos)[0];
     h += `<div class="dx-anc" data-dx-pos="${pos}" style="left:${x*700}px;top:${y*900}px;--bc:${DX_MET[m][1]}"><div class="dx-sh"></div><div class="dx-up">${dxCard(w,pos)}</div></div>`;
   }
-  const minTxt = (m==='avg'||mode==='pg') ? 'at least 5 games at the position' : 'at least 3 games at the position';
-  const note = `Needs ${minTxt}; a spot stays empty if nobody qualifies.${m==='avg'?' Rating is always per game.':''}`;
+  const minTxt = mode==='season' ? (m==='avg' ? 'at least 5 games in that season' : 'at least 3 games in that season') : ((m==='avg'||mode==='pg') ? 'at least 5 games at the position' : 'at least 3 games at the position');
+  const note = mode==='season' ? `Best single season at the position (${minTxt}); a spot stays empty if nobody qualifies.` : `Needs ${minTxt}; a spot stays empty if nobody qualifies.${m==='avg'?' Rating is per game.':''}`;
   return head + `<div class="card" style="padding:18px 20px 12px">
     <div class="dx-ctl">
       <div class="dx-grp"><span class="dx-lbl">Formation</span><div class="dx-seg">${fseg}</div></div>
@@ -7937,8 +7953,8 @@ document.addEventListener('mouseover', e=>{
   const a = e.target.closest ? e.target.closest('.dx-anc') : null;
   if(!a){ if(tip) tip.classList.remove('on'); return; }
   const m = userSettings.dxM, pos = a.dataset.dxPos, R = dxRanked(dxBuild(), pos).slice(0,3), t = dxTip();
-  t.innerHTML = `<h4>Top ${pos} \u00b7 ${DX_MET[m][0].toLowerCase()}${m==='avg'?'':(dxMode()==='pg'?' per game':' total')}</h4>` +
-    (R.length ? R.map((p,i)=>`<div class="r"><i>${i+1}</i>${dxCrest(p)}<span>${esc(p.name)}</span><span class="g">${p.g} g${m==='avg'?'':` \u00b7 ${dxOv(p)} ${dxOl()}`}</span><span class="v" style="color:${DX_MET[m][1]}">${dxFv(p)}</span></div>`).join('') : '<div class="r" style="color:var(--ink-faint)">Nobody qualifies</div>');
+  t.innerHTML = `<h4>Top ${pos} \u00b7 ${DX_MET[m][0].toLowerCase()}${dxSeason()?' \u00b7 best season':(m==='avg'?'':(dxMode()==='pg'?' per game':' total'))}</h4>` +
+    (R.length ? R.map((p,i)=>`<div class="r"><i>${i+1}</i>${dxCrest(p)}<span>${esc(p.name)}</span><span class="g">${dxSeason()?`${p.sn} \u00b7 ${p.g} g`:`${p.g} g${m==='avg'?'':` \u00b7 ${dxOv(p)} ${dxOl()}`}`}</span><span class="v" style="color:${DX_MET[m][1]}">${dxFv(p)}</span></div>`).join('') : '<div class="r" style="color:var(--ink-faint)">Nobody qualifies</div>');
   const r = a.querySelector('.dx-fc').getBoundingClientRect();
   let l = r.right + 10; if(l + 270 > innerWidth) l = r.left - 280;
   t.style.left = l+'px'; t.style.top = Math.max(8, r.top)+'px'; t.classList.add('on');
