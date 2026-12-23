@@ -5151,7 +5151,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v175';
+const SCAN_BUILD = 'v176';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
@@ -7854,7 +7854,7 @@ function dxBuild(){
 }
 function dxMode(){ return userSettings.dxM==='avg' ? 'pg' : userSettings.dxC; }
 function dxRanked(data, pos){
-  const m = userSettings.dxM, mode = dxMode(), minG = (m==='avg'||mode==='pg') ? 10 : 3;
+  const m = userSettings.dxM, mode = dxMode(), minG = (m==='avg'||mode==='pg') ? 5 : 3;
   const slot = (data.out[userSettings.dxF]||{})[pos] || {};
   const rows = Object.values(slot).map(a=>{
     const tid = Object.keys(a.t).sort((x,y)=>a.t[y]-a.t[x])[0];
@@ -7901,7 +7901,7 @@ function renderDream(){
     const [x,y] = P[pos], w = dxRanked(data,pos)[0];
     h += `<div class="dx-anc" data-dx-pos="${pos}" style="left:${x*700}px;top:${y*900}px;--bc:${DX_MET[m][1]}"><div class="dx-sh"></div><div class="dx-up">${dxCard(w,pos)}</div></div>`;
   }
-  const minTxt = (m==='avg'||mode==='pg') ? 'at least 10 games at the position' : 'at least 3 games at the position';
+  const minTxt = (m==='avg'||mode==='pg') ? 'at least 5 games at the position' : 'at least 3 games at the position';
   const note = `Needs ${minTxt}; a spot stays empty if nobody qualifies.${m==='avg'?' Rating is always per game.':''}`;
   return head + `<div class="card" style="padding:18px 20px 12px">
     <div class="dx-ctl">
