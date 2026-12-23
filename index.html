@@ -5151,7 +5151,7 @@ let ocrWorkerPromise = null;
 let ocrLoggerTarget = null;
 /* Bump on every scanner change AND any UI change — shown in the scan box so we can
    tell which build a browser is actually running (browsers cache this page aggressively). */
-const SCAN_BUILD = 'v176';
+const SCAN_BUILD = 'v177';
 
 const OCR_PHASE_LABELS = {
   'loading tesseract core': 'Loading OCR engine (first time only)…',
@@ -7815,12 +7815,12 @@ function wireHistoryHandlers(){
 /* ============================= DREAM XI ============================= */
 /* The best player at every position on a tilted pitch. Built only from live games that have
    positions logged (the legacy archive has none). A game's formation comes from the positions
-   logged in it: F1 4-1-2-3 (CDM / LCM / RCM), F2 4-2-3-1 (LDM / RDM / CAM + wingers),
+   logged in it: F1 4-3-3 Holding (4-1-2-3) (CDM / LCM / RCM), F2 4-2-3-1 (LDM / RDM / CAM + wingers),
    F3 4-2-3-1 with LM / RM. Per position the games of each player are summed; a spot stays empty
    when nobody qualifies (needs a goal / assist / MoM > 0, and at least 3 games for totals or
    10 games for per-game and rating). Read-only: never writes game data. */
 const DX_FM = {
-  F1:{name:'4-1-2-3',pos:{ST:[.5,.11],LW:[.15,.27],RW:[.85,.27],LCM:[.3,.43],RCM:[.7,.43],CDM:[.5,.6],LB:[.1,.77],LCB:[.36,.79],RCB:[.64,.79],RB:[.9,.77],GK:[.5,.96]}},
+  F1:{name:'4-3-3 Holding',pos:{ST:[.5,.11],LW:[.15,.27],RW:[.85,.27],LCM:[.3,.43],RCM:[.7,.43],CDM:[.5,.6],LB:[.1,.77],LCB:[.36,.79],RCB:[.64,.79],RB:[.9,.77],GK:[.5,.96]}},
   F2:{name:'4-2-3-1',pos:{ST:[.5,.11],LW:[.15,.29],RW:[.85,.29],CAM:[.5,.33],LDM:[.32,.53],RDM:[.68,.53],LB:[.1,.77],LCB:[.36,.79],RCB:[.64,.79],RB:[.9,.77],GK:[.5,.96]}},
   F3:{name:'4-2-3-1 LM/RM',pos:{ST:[.5,.11],LM:[.13,.31],RM:[.87,.31],CAM:[.5,.33],LDM:[.32,.53],RDM:[.68,.53],LB:[.1,.77],LCB:[.36,.79],RCB:[.64,.79],RB:[.9,.77],GK:[.5,.96]}}
 };
